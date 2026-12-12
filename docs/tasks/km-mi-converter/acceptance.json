@@ -1,0 +1,118 @@
+{
+  "slug": "km-mi-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the page is loaded with direction km → mi",
+      "when": "the user types 10 in the Distance field",
+      "then": "the role=status region shows '6.214 mi'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the page is loaded with direction mi → km",
+      "when": "the user types 10 in the Distance field",
+      "then": "the role=status region shows '16.093 km'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "10 is entered with direction km → mi and the status shows '6.214 mi'",
+      "when": "the user presses the Swap button",
+      "then": "the direction control reads mi → km, the field still contains '10', and the status region shows '16.093 km'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "a value has been entered in the Distance field",
+      "when": "the user clears the field",
+      "then": "the role=alert region shows 'Enter a distance', the field has aria-invalid=\"true\" and aria-describedby pointing at the alert, and the status region is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "the page is loaded",
+      "when": "the user types '12abc'",
+      "then": "the field still displays '12abc', the alert shows 'Enter a number using digits and an optional decimal point, e.g. 12.5', and the status region is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "the page is loaded",
+      "when": "the user types '-3'",
+      "then": "the alert shows 'Distance cannot be negative' and the status region is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "the page is loaded",
+      "when": "the user types '1000000000001'",
+      "then": "the alert shows 'Distance must be 1,000,000,000,000 or less' and the status region is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "the page is loaded with direction km → mi",
+      "when": "the user types ' 5 ' with surrounding spaces",
+      "then": "the status region shows '3.107 mi' and the alert region is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "parseDistance from src/lib/convert.ts",
+      "when": "called with '', 'abc', '1,5', '1e3', '-1', '1000000000000.5', '0', '.5', '1000000000000'",
+      "then": "it returns errors E_EMPTY, E_NAN, E_NAN, E_NAN, E_NEGATIVE, E_TOO_LARGE and successes 0, 0.5, 1000000000000 respectively",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "kmToMiles and milesToKm from src/lib/convert.ts, which import no React",
+      "when": "called with 1.609344 and 1, and composed as kmToMiles(milesToKm(x)) for x in 0.1, 7, 12345.678",
+      "then": "kmToMiles(1.609344) === 1 exactly, milesToKm(1) === 1.609344 exactly, and each round-trip is within 1e-9 of x",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-11",
+      "given": "formatDistance from src/lib/convert.ts using Intl.NumberFormat('en-GB', { maximumFractionDigits: 3 })",
+      "when": "called with (1000000 / 1.609344, 'mi'), (1.0005, 'km'), (0, 'mi')",
+      "then": "it returns '621,371.192 mi', '1.001 km', '0 mi'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-12",
+      "given": "the Converter component is rendered",
+      "when": "queried by accessible role and name",
+      "then": "a textbox labelled 'Distance' with inputmode=\"decimal\" exists, a role=status element exists, and a role=alert element exists at load and is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-13",
+      "given": "a production build (next build && next start) is served and Playwright is configured with locale en-GB",
+      "when": "a test tagged @smoke opens '/' and types 10 with direction km → mi",
+      "then": "the status region shows '6.214 mi' and no console errors were emitted",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-14",
+      "given": "a fresh clone on Node 22 with pnpm",
+      "when": "pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test -- --coverage && pnpm build are run",
+      "then": "every command exits 0 (lint is 'eslint .' with a flat config, test is 'vitest run' with @vitest/coverage-v8 installed)",
+      "test": null,
+      "status": "failing"
+    }
+  ]
+}
