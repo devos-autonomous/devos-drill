@@ -1,0 +1,64 @@
+# Staging deploy (Claude Dev OS design doc §4.3, ADR-009): every push to develop (the bot's merges,
+# full-autonomy Integrate stage) goes to a separate STAGING Netlify site, never the production one.
+# Off until the repository variable DEVOS_STAGING=enabled. Setup (docs/v3/autonomy/caleb-setup.md):
+#   - environment "staging" with a deployment-branch rule that allows only develop, holding
+#     NETLIFY_STAGING_AUTH_TOKEN and NETLIFY_STAGING_SITE_ID as environment secrets, so a run from
+#     any other ref gets no secrets;
+#   - a Netlify site for staging only, under a separate Netlify account: a Netlify token acts as
+#     its whole user, so only another account keeps it away from the production site.
+# It runs on push to develop only, never on pull_request: the code it builds already passed CI and
+# the independent review. Split like ci.yml's preview: build (code, no secrets) -> deploy (no
+# checkout; the build artifact and a pinned netlify-cli installed outside the workspace).
+# The deploy URL is published three ways: a job summary line STAGING_URL=<url>, the environment URL,
+# and the commit status "staging/deploy" (target_url = the URL) that the orchestrator's Deploy stage
+# reads; the status is written with this run's GITHUB_TOKEN (the bot token has statuses: read only).
+name: staging
+on: { push: { branches: [develop] } }
+# One deploy at a time, never cancelling a running one. GitHub keeps one pending run per group and
+# a newer push replaces it (cancelled); the orchestrator's Deploy then smokes the later deploy, whose
+# commit contains the merge. (`queue: max` would keep every run but actionlint 1.7.12 rejects it.)
+concurrency: { group: staging, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  build:
+    if: vars.DEVOS_STAGING == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile && pnpm build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: staging-site, path: .next, include-hidden-files: true, retention-days: 1 }
+  deploy:
+    needs: build
+    environment: { name: staging, url: "${{ steps.deploy.outputs.url }}" }
+    permissions: { statuses: write }
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: staging-site, path: site }
+      - name: netlify-cli 27.16.2, installed outside the workspace before any deploy step
+        run: npm install --no-save --no-fund --no-audit --prefix "$RUNNER_TEMP/netlify-cli" netlify-cli@27.16.2
+      - id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_STAGING_AUTH_TOKEN }}"
+          NETLIFY_SITE_ID: "${{ secrets.NETLIFY_STAGING_SITE_ID }}"
+        run: |
+          OUT=$("$RUNNER_TEMP/netlify-cli/node_modules/.bin/netlify" deploy --dir=site --alias=staging --json)
+          URL=$(echo "$OUT" | jq -r '.deploy_url')   # UNVERIFIED field name (R §7), as in ci.yml
+          case "$URL" in https://*) ;; *) echo "::error::netlify printed no https deploy_url"; exit 1 ;; esac
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "STAGING_URL=$URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "STAGING_URL=$URL"
+      - name: Commit status staging/deploy carries the URL for the orchestrator
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          URL: "${{ steps.deploy.outputs.url }}"
+          REPO: "${{ github.repository }}"
+          SHA: "${{ github.sha }}"
+        run: gh api "repos/$REPO/statuses/$SHA" -f state=success -f context=staging/deploy -f target_url="$URL" -f description="staging deploy"
