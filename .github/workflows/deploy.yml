@@ -1,0 +1,42 @@
+# Production release = Gate 4 (Claude Dev OS design doc §4.3, ADR-006). The gate does not rely on
+# this file alone, because anyone with write access can edit a workflow on a branch:
+#   - environment "production" carries the production secrets (NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID,
+#     SENTRY_AUTH_TOKEN) as *environment* secrets, with a deployment-branch rule that allows only
+#     main, so a run from any other ref gets no secrets (docs/runbook.md "Release");
+#   - the job runs only for refs/heads/main and only when the person who triggered this run
+#     (triggering_actor, which a re-run by someone else changes) is the owner login devos-init wrote.
+# The host's auto-publish stays locked. Rollback: re-dispatch with the previous good sha.
+# npx tools are pinned to exact versions; Playwright comes from the project's lockfile.
+name: deploy-production
+on: { workflow_dispatch: { inputs: { sha: { description: "commit on main", required: true } } } }
+permissions: { contents: read, actions: read } # actions: read lets gh run list see CI on a private repo
+concurrency: { group: deploy-prod, cancel-in-progress: false }
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.triggering_actor == 'Calebmambwe'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { SHA: "${{ inputs.sha }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ inputs.sha }}", fetch-depth: 0 } # full history: the ancestry check needs origin/main
+      - run: git merge-base --is-ancestor "$SHA" origin/main || (echo "sha not on main" && exit 1)
+      - run: gh run list --commit "$SHA" --workflow ci.yml --json conclusion -q '.[0].conclusion' | grep -qx success
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # migrations (if any) run here, before deploy; the command is project-specific and listed in docs/runbook.md
+      - run: npx --yes netlify-cli@27.16.2 deploy --build --prod --json > deploy.json # site has "Lock to stop auto publishing" on (R §7)
+        env:
+          NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_AUTH_TOKEN }}"
+          NETLIFY_SITE_ID: "${{ secrets.NETLIFY_SITE_ID }}"
+      - run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e -- --grep @smoke
+        env: { BASE_URL: "${{ vars.PRODUCTION_URL }}" }
+      - run: npx --yes @sentry/cli@3.8.2 releases new "$SHA" && npx --yes @sentry/cli@3.8.2 releases finalize "$SHA"
+        env:
+          SENTRY_AUTH_TOKEN: "${{ secrets.SENTRY_AUTH_TOKEN }}"
+          SENTRY_ORG: "${{ vars.SENTRY_ORG }}"
+          SENTRY_PROJECT: "${{ vars.SENTRY_PROJECT }}"

@@ -1,0 +1,124 @@
+# Project CI (Claude Dev OS design doc §4.3). pnpm example; a Python project swaps the verify steps
+# for uv sync / ruff check / mypy . / pytest. Required checks on main and develop: ci / secrets, ci / verify, ci / size, ci / changelog.
+# Third-party actions are pinned to full commit SHAs (supply chain, §5B.1); the comment names the tag.
+name: ci
+on:
+  pull_request: { branches: [main, develop] } # develop: the autonomous Integrate stage merges there when green
+  push: { branches: [main] }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: "8.30.1" # the action defaults to 8.24.3, which predates [[allowlists]]
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test -- --coverage
+      - run: pnpm build
+  size:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Changed lines ≤ 400 (excl. lockfiles/generated) unless labeled large-pr-approved
+        env:
+          LABELS: "${{ join(github.event.pull_request.labels.*.name, ',') }}"
+          BASE: "${{ github.base_ref }}"
+        run: |
+          N=$(git diff --numstat "origin/$BASE...HEAD" -- . ':!*lock*' ':!**/generated/**' ':!**/*.snap' | awk '{s+=$1+$2} END{print s+0}')
+          echo "changed=$N"; [[ "$LABELS" == *large-pr-approved* ]] || [ "$N" -le 400 ]
+  # Keep a Changelog (CLAUDE.md "Definition of done"): a PR that changes code must add an entry to
+  # CHANGELOG.md. Code = any path except Markdown, docs/ and .github/. A PR with no user-visible
+  # change takes the skip-changelog label; labels do not re-trigger CI, so re-run this job after
+  # labeling (gh run rerun <id> --failed).
+  changelog:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: CHANGELOG.md has a new entry when code changes, unless labeled skip-changelog
+        env:
+          LABELS: "${{ join(github.event.pull_request.labels.*.name, ',') }}"
+          BASE: "${{ github.base_ref }}"
+        run: |
+          if [[ ",$LABELS," == *",skip-changelog,"* ]]; then echo "skip-changelog label: not checked"; exit 0; fi
+          CODE=$(git diff --name-only "origin/$BASE...HEAD" | grep -vE '\.md$|^docs/|^\.github/' || true)
+          if [ -z "$CODE" ]; then echo "no code changes: changelog not required"; exit 0; fi
+          # grep without -q reads all input: under pipefail an early exit could SIGPIPE git diff
+          ENTRY=$(git diff -U0 "origin/$BASE...HEAD" -- CHANGELOG.md | grep -E '^\+[-*] [^[:space:]]' || true)
+          if [ -n "$ENTRY" ]; then echo "CHANGELOG.md has a new entry"; exit 0; fi
+          echo "::error file=CHANGELOG.md::Code changed but CHANGELOG.md has no new entry. Add one under ## [Unreleased] (Keep a Changelog), or label the PR skip-changelog when nothing user-visible changed."
+          echo "Code paths changed:"; printf "%s\n" "$CODE" | sed -n "1,20p"
+          exit 1
+  # Preview smoke (M4 turns it on with the repository variable DEVOS_E2E_PREVIEW=enabled). Split in
+  # three jobs so the deploy token never shares a job with PR code: build (PR code, no secrets) ->
+  # deploy (no checkout; only the build artifact and a pinned netlify-cli installed outside the
+  # workspace; preview-scoped token) -> smoke (PR code again, no secrets, only the preview URL).
+  # NETLIFY_PREVIEW_AUTH_TOKEN / NETLIFY_PREVIEW_SITE_ID belong to a separate preview site, never
+  # the production site (docs/runbook.md). M4 adapts the build output to the project's netlify.toml.
+  preview-build:
+    if: github.event_name == 'pull_request' && vars.DEVOS_E2E_PREVIEW == 'enabled'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile && pnpm build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: preview-site, path: .next, include-hidden-files: true, retention-days: 1 }
+  preview-deploy:
+    needs: preview-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: { url: "${{ steps.deploy.outputs.url }}" }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: preview-site, path: site }
+      - name: netlify-cli 27.16.2, installed outside the workspace before any deploy step
+        run: npm install --no-save --no-fund --no-audit --prefix "$RUNNER_TEMP/netlify-cli" netlify-cli@27.16.2
+      - id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: "${{ secrets.NETLIFY_PREVIEW_AUTH_TOKEN }}"
+          NETLIFY_SITE_ID: "${{ secrets.NETLIFY_PREVIEW_SITE_ID }}"
+          PR: "${{ github.event.number }}"
+        run: |
+          OUT=$("$RUNNER_TEMP/netlify-cli/node_modules/.bin/netlify" deploy --dir=site --alias="pr-$PR" --json)
+          echo "url=$(echo "$OUT" | jq -r '.deploy_url')" >> "$GITHUB_OUTPUT"   # UNVERIFIED field name (R §7); M4 checks
+  e2e-preview:
+    needs: preview-deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e -- --project=chromium --grep @smoke
+        env: { BASE_URL: "${{ needs.preview-deploy.outputs.url }}" }

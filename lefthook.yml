@@ -1,0 +1,23 @@
+# Git hooks (Claude Dev OS design doc §3.10). Install once per clone: lefthook install
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+    eslint:
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs}"
+      run: pnpm exec eslint --fix {staged_files}
+      stage_fixed: true
+    ruff:
+      glob: "*.py"
+      run: ruff check --fix {staged_files}
+      stage_fixed: true
+
+pre-push:
+  commands:
+    verify:
+      # devos-verify is on PATH inside Claude Code (dev plugin bin/); in a plain terminal use the repo copy.
+      run: |
+        if command -v devos-verify >/dev/null 2>&1; then devos-verify .
+        elif [ -x "$HOME/.claude-super-setup/plugins/dev/bin/devos-verify" ]; then "$HOME/.claude-super-setup/plugins/dev/bin/devos-verify" .
+        else pnpm typecheck && pnpm lint && pnpm test; fi

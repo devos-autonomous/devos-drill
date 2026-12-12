@@ -1,0 +1,33 @@
+# Runbook
+
+## Environments
+| Env | URL | Deploys from |
+|---|---|---|
+| Preview | per PR (`pr-<n>`) | automatic on PR |
+| Production | <url> | `deploy.yml` (workflow_dispatch, owner only) |
+
+## Release (Gate 4)
+1. Merge the PR (Gate 3, owner).
+2. `gh workflow run deploy.yml --ref main -f sha=<merge commit on main>`; watch with `gh run watch`.
+3. The workflow checks the sha is on main and CI is green, runs migrations (below), deploys, smoke-tests and creates the Sentry release.
+
+### One-time setup (owner)
+- **Environment `production`** (Settings → Environments): deployment branches = *Selected branches*, rule `main` only. Put `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` and `SENTRY_AUTH_TOKEN` here as **environment secrets**, not repository secrets, so a workflow edited on any other branch cannot read them.
+- `deploy.yml` also requires `github.ref == refs/heads/main` and that the person who triggered the run is the owner login written by `devos-init`. Change that login only through a reviewed PR.
+- **Preview deploys** (`ci.yml` preview jobs, off until `DEVOS_E2E_PREVIEW=enabled`): `NETLIFY_PREVIEW_AUTH_TOKEN` and `NETLIFY_PREVIEW_SITE_ID` are repository secrets for a **separate preview site**, with a token that cannot reach the production site. They run in a job that never checks out PR code.
+- Lock the production site's auto-publishing on the host.
+
+## Rollback
+`gh workflow run deploy.yml -f sha=<previous good sha>`. Migrations are forward-only: <how to roll back data changes>.
+
+## Migrations
+<Command run by deploy.yml before the deploy, e.g. `pnpm prisma migrate deploy`. Never from a laptop or an agent.>
+
+## Environment variables
+Every variable is listed in `.env.example`. Secrets live in the host and in GitHub Actions secrets.
+| Name | Where set | Used by |
+|---|---|---|
+| `<NAME>` | <host / Actions secret> | <what> |
+
+## Incidents
+<Where alerts arrive (Sentry), who is paged, first checks.>

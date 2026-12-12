@@ -1,0 +1,21 @@
+# gitleaks v8 config: the default rule set plus project allowlists (Claude Dev OS design doc §3.10).
+# Needs gitleaks >= 8.25 ([[allowlists]] replaced [allowlist]); ci.yml pins GITLEAKS_VERSION to match.
+# .env.example is scanned like every other file: only placeholder *values* are allowed there.
+title = "project gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder values: <...>, changeme, empty (matched against the extracted secret, the default target)"
+regexes = [
+  '''^<[^<>]*>$''',
+  '''(?i)^changeme$''',
+  '''^$''',
+]
+
+[[allowlists]]
+description = "Synthetic test fixtures"
+paths = [
+  '''(^|/)(tests?|e2e|__tests__)/fixtures/''',
+]
