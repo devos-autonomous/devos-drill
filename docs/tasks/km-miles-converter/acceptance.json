@@ -1,0 +1,102 @@
+{
+  "slug": "km-miles-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the page at / is loaded with both fields empty",
+      "when": "the visitor types 10 into the Kilometres field",
+      "then": "the Miles field shows 6.213712 without any submit action and no error message is shown",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the page at / is loaded with both fields empty",
+      "when": "the visitor types 1 into the Miles field",
+      "then": "the Kilometres field shows 1.609344 and no error message is shown",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "the pure functions kmToMiles, milesToKm and the constant KM_PER_MILE exported from src/lib/convert.ts",
+      "when": "called with 1, 0, 0.5 and 123456.789",
+      "then": "KM_PER_MILE === 1.609344, milesToKm(1) === 1.609344, kmToMiles(1.609344) === 1, both return 0 for 0, and kmToMiles(milesToKm(x)) is within 1e-9 of x for every sample value",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "the page at / is loaded",
+      "when": "the visitor types 0 into either field",
+      "then": "the other field shows 0 and no error message is shown",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "the visitor has typed 10 into Kilometres and Miles shows 6.213712",
+      "when": "they clear the Kilometres field or replace it with whitespace only",
+      "then": "the Miles field is emptied and the message 'Enter a distance.' is shown next to Kilometres",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "the page at / is loaded",
+      "when": "the visitor types a non-numeric value such as abc, 1,5, 1e3 or --1 into Kilometres",
+      "then": "the Miles field is empty, the message 'Enter a number using digits and an optional decimal point.' is shown, and the Kilometres input has aria-invalid=\"true\" and an aria-describedby that references the element containing that message",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "the page at / is loaded",
+      "when": "the visitor types -5 into the Miles field",
+      "then": "the Kilometres field is empty and the message 'Distance cannot be negative.' is shown next to Miles",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "the page at / is loaded",
+      "when": "the visitor types 1000000001 into the Kilometres field",
+      "then": "the Miles field is empty and the message 'Distance must be 1,000,000,000 or less.' is shown next to Kilometres",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "an error message is shown for the Kilometres field after typing abc",
+      "when": "the visitor replaces the value with 2.5",
+      "then": "the error message is removed, the Kilometres input no longer has aria-invalid=\"true\", and Miles shows 1.553428",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "the page at / is rendered",
+      "when": "the DOM is inspected",
+      "then": "there is a textbox with accessible name 'Kilometres' and one with accessible name 'Miles', both with inputmode=\"decimal\", and exactly one h1 that names the converter",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-11",
+      "given": "the app is served by Playwright's webServer locally or by BASE_URL in CI",
+      "when": "the Playwright test tagged @smoke opens /, types 10 into Kilometres and reads Miles",
+      "then": "it observes 6.213712 and 'pnpm test:e2e -- --project=chromium --grep @smoke' exits 0",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-12",
+      "given": "a clean checkout at the feature branch",
+      "when": "'pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test -- --coverage && pnpm build' runs",
+      "then": "every step exits 0, pnpm test runs once and terminates (no watch mode), and no file under src/ uses the TypeScript any type",
+      "test": null,
+      "status": "failing"
+    }
+  ]
+}
