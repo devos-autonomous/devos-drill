@@ -1,0 +1,94 @@
+{
+  "slug": "km-mile-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the page at / in its default km → mi direction",
+      "when": "the user types 10 into the Distance input",
+      "then": "the status output shows \"6.213712 mi\" without any submit action",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the direction is mi → km",
+      "when": "the user types 10 into the Distance input",
+      "then": "the status output shows \"16.09344 km\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "10 is entered in the km → mi direction",
+      "when": "the user clicks the \"Swap units\" button",
+      "then": "the input still contains 10, the direction label reads mi → km and the status output shows \"16.09344 km\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "the pure conversion functions miToKm and kmToMi built on the single constant KM_PER_MILE = 1.609344",
+      "when": "called with 1 mi, 1.609344 km, and 200 generated finite values x in [0, 1e15]",
+      "then": "miToKm(1) === 1.609344, kmToMi(1.609344) === 1, and |kmToMi(miToKm(x)) − x| ≤ 1e-9 · x for every generated x",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "any direction",
+      "when": "the input is empty or contains only whitespace",
+      "then": "the status output is empty, no error message is rendered and the input has no aria-invalid=\"true\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "any direction",
+      "when": "the input is one of \"abc\", \"1,5\", \"1e3\", \"12.3.4\", \"1 0\"",
+      "then": "the message \"Enter a number using a dot (.) as the decimal separator\" is rendered, the input has aria-invalid=\"true\" and its accessible description equals that message, and the status output is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "any direction",
+      "when": "the input is \"-3\" or \"-0\"",
+      "then": "the message \"Distance cannot be negative\" is rendered, the input has aria-invalid=\"true\" and is described by that message, and the status output is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "any direction",
+      "when": "the input is a number greater than 1e15, e.g. \"1000000000000001\"",
+      "then": "the message \"Distance must be 1,000,000,000,000,000 or less\" is rendered, the input has aria-invalid=\"true\" and is described by that message, and the status output is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "the km → mi direction for \"0\", \".5\", \"5.\", \"1000\" and the mi → km direction for \"1000000\"",
+      "when": "each value is entered",
+      "then": "the status output shows \"0 mi\", \"0.310686 mi\", \"3.106856 mi\", \"621.371192 mi\" and \"1,609,344 km\" respectively (en-US grouping, at most 6 fraction digits, no trailing zeros)",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "the page is rendered",
+      "when": "elements are queried by ARIA role, and an invalid entry \"abc\" is then corrected to \"1\"",
+      "then": "there is exactly one textbox named \"Distance\", one button named \"Swap units\" and one status region holding the result; after the correction the error message is gone, aria-invalid is no longer \"true\" and the status output shows \"0.621371 mi\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-11",
+      "given": "the production build served by Playwright's webServer locally or by BASE_URL in CI",
+      "when": "a Playwright test tagged @smoke visits /, types 10 into the Distance input and reads the status output",
+      "then": "\"6.213712 mi\" is visible and no pageerror or console error event was emitted during the test",
+      "test": null,
+      "status": "failing"
+    }
+  ]
+}
