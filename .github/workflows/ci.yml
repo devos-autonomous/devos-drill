@@ -14,11 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-          GITLEAKS_CONFIG: .gitleaks.toml
-          GITLEAKS_VERSION: "8.30.1" # the action defaults to 8.24.3, which predates [[allowlists]]
+      # The gitleaks program itself, not gitleaks/gitleaks-action: the action refuses to run in a
+      # repository an organization owns without a paid licence key, and the bot's repositories
+      # have to live in an organization (caleb-setup.md step 1). Pinned release, checksum from its
+      # checksums.txt. It scans the whole history (fetch-depth 0), so a secret committed long ago
+      # fails the check until it is rotated and allowlisted in .gitleaks.toml.
+      - name: gitleaks (pinned release, checksum verified)
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --config .gitleaks.toml --exit-code 1 .
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
