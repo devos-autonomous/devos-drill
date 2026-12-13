@@ -1,0 +1,41 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "SHOULD-FIX",
+      "file": "docs/prd/km-mi-converter.md",
+      "line": 31,
+      "category": "missing acceptance item / contradiction",
+      "summary": "The value written into the other input field is formatted with Intl.NumberFormat, which uses grouping and the user's locale by default. The input parser rejects that same output.",
+      "failure": "Lines 31-32 format the displayed result with Intl.NumberFormat and only pin en-US in tests. research.md:187 says the component may use the user's locale. With default grouping, typing 1000 in Miles puts \"1,609.344\" into the Kilometres field. In a de-DE locale, typing 10 in km puts \"6,213712\" into Miles. Both strings contain a comma, so AC-5 (line 52, \"1,5\" rejected) and Out of scope line 91 reject them. A visitor who edits the computed field (for example appends a digit) gets an error on the app's own output. No AC pins the input-field format, so a build can pass AC-1 and AC-2 with only small values and still ship this bug.",
+      "fix": "In the PRD Acceptance section and acceptance.json, add AC-11: \"Given the page is loaded, when the visitor types 1000 in the miles field, then the kilometres field shows 1609.344 (no grouping separator, '.' decimal, whatever the browser locale), and appending a digit to that field gives no error.\" Change line 31-32 to: field values use a fixed format (`Intl.NumberFormat('en-US', { maximumFractionDigits: 6, useGrouping: false })`). Grouping, if wanted, may appear only in the role=\"status\" text."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/prd/km-mi-converter.md",
+      "line": 38,
+      "category": "acceptance gap",
+      "summary": "No AC defines what happens to the other field's error state when the visitor switches fields.",
+      "failure": "Line 14 says the two fields are linked and typing in either updates the other. Nothing says what happens when km holds \"abc\" (aria-invalid, per AC-5) and the visitor then types 5 in Miles. A build could show 8.04672 in km while its stale error and aria-invalid stay in place. Every current AC would still pass.",
+      "fix": "Add an AC to both files: \"Given the km field shows the AC-5 error for 'abc', when the visitor types 5 in the miles field, then the km field shows 8.04672, has no aria-invalid and no error text.\""
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/prd/km-mi-converter.md",
+      "line": 41,
+      "category": "acceptance precision",
+      "summary": "AC-2 (mi→km) does not assert the status region, while AC-1 (km→mi) does.",
+      "failure": "AC-1 pins the status text \"10 km = 6.213712 mi\". AC-2 only checks the km field. The reverse-direction announcement (line 27, screen-reader story) is untested and its wording is unspecified.",
+      "fix": "Extend AC-2 in both files: \"...and the role=\\\"status\\\" region reads \\\"26.2 mi = 42.164813 km\\\"\"."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/prd/km-mi-converter.md",
+      "line": 56,
+      "category": "acceptance precision / file drift",
+      "summary": "AC-6, AC-7 and AC-10 differ between the PRD and acceptance.json. The phrase \"no result is shown\" and the AC-7 input value are not concrete.",
+      "failure": "acceptance.json:57 adds \"and no result is shown\" to AC-7, but the PRD (line 62) does not have it. acceptance.json:81 requires the @smoke spec to cover AC-1 plus one invalid case, but PRD line 75 does not. \"A value greater than 1e15\" names no test input. \"No result is shown\" (AC-6) does not say whether the other field, the status region, or both must be empty.",
+      "fix": "Make the PRD and the JSON identical. In AC-7, name the input (e.g. \"1000000000000001\") and the accepted boundary (\"1000000000000000\" converts without error). In AC-6 and AC-7, replace \"no result is shown\" with \"the other field and the role=\\\"status\\\" region are empty\"."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "SHOULD-FIX",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 5,
+      "category": "contradiction between design and ADRs",
+      "summary": "The header says the only ADRs are 0002 and 0003, and that the interaction model and styling are 'not ADRs'. But docs/decisions/0001-two-linked-fields-with-single-source-state.md and docs/decisions/0004-plain-css-no-tailwind.md are still on disk with `status: proposed # accepted at Gate 2 by the owner`.",
+      "failure": "log.md:12 shows that the harness discarded the round-1 Design stage's deletion of ADR-0001 and ADR-0004 as 'stray changes'. Both files came back. At Gate 2 the owner would accept four proposed ADRs while the design doc says two, which is exactly the contradiction designgate-1 finding 5 asked to remove. Line 199 also says the PRD's 'no ADRs' line (docs/prd/km-mi-converter.md:118) is superseded only for 0002 and 0003, so two accepted ADRs would fall outside the stated exception. The remaining set also starts at 0002, with no 0001.",
+      "fix": "Do not delete the files, because deletions get discarded. Edit the front matter of ADR-0001 (line 3) and ADR-0004 (line 3) to `status: rejected`. Add one line under each title: 'Withdrawn at design gate round 1; rationale folded into docs/design/km-mi-converter.md § Components › Decisions recorded here. Not an ADR (reversible in one PR).' In the design header (lines 5-7), state this explicitly: 'ADR-0001 and ADR-0004 exist with status rejected (withdrawn, folded into Decisions); the accepted set is 0002 and 0003; numbers are not reused.' Make the same note in the line-199 row."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 166,
+      "category": "toolchain / simplest alternative",
+      "summary": "The primary scaffold method, `pnpm create next-app@latest .`, will likely refuse to run because the repo root is not empty.",
+      "failure": "create-next-app only accepts a target directory that holds known-safe files (.git, .gitignore, LICENSE, docs, ...). This root contains CLAUDE.md, CHANGELOG.md, README.md, .nvmrc, lefthook.yml, .gitleaks.toml and .github/ (see the repo tree). The generator is likely to abort with 'contains files that could conflict'. If it does run, it overwrites README/.gitignore and adds files (AGENTS.md, SVGs, Tailwind-free boilerplate) that the design then tells the implementer to delete. That is churn against the 400-line cap for PR 1.",
+      "fix": "Make hand-writing the files in the Components toolchain table the primary method. The table already lists every file and its content, which is less scope than generate-then-prune. Keep create-next-app only as an optional reference: run it in a scratch directory outside the repo and copy only `layout.tsx` and `eslint.config.mjs` as a starting point. Remove the 'then delete AGENTS.md, public/*.svg…' instructions."
+    }
+  ]
+}
