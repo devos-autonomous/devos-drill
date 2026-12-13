@@ -1,0 +1,118 @@
+{
+  "slug": "km-miles-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the page at / is loaded with both fields empty",
+      "when": "the visitor types 10 into the Kilometres field",
+      "then": "the Miles field shows 6.213712 without any submit action, no error message element is rendered, and neither input has aria-invalid=\"true\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the page at / is loaded with both fields empty",
+      "when": "the visitor types 1 into the Miles field",
+      "then": "the Kilometres field shows 1.609344, no error message element is rendered, and neither input has aria-invalid=\"true\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "the pure functions kmToMiles, milesToKm and the constant KM_PER_MILE exported from src/lib/convert.ts",
+      "when": "called with 1, 0, 0.5 and 123456.789",
+      "then": "KM_PER_MILE === 1.609344, milesToKm(1) === 1.609344, kmToMiles(1.609344) === 1, both return 0 for 0, and kmToMiles(milesToKm(x)) is within 1e-9 of x for every sample value",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "the page at / is loaded",
+      "when": "the visitor types 0 into either field",
+      "then": "the other field shows 0, no error message element is rendered, and neither input has aria-invalid=\"true\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "the visitor has typed 10 into Kilometres and Miles shows 6.213712",
+      "when": "they clear the Kilometres field or replace it with whitespace only",
+      "then": "the Miles field is emptied, the Kilometres input has aria-invalid=\"true\", and its aria-describedby references an element whose text is 'Enter a distance.'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "the page at / is loaded",
+      "when": "the visitor types abc, 1,5, 1e3 or --1 into Kilometres (each case tested separately)",
+      "then": "the Miles field is empty, the Kilometres input has aria-invalid=\"true\", and its aria-describedby references an element whose text is 'Enter a number using digits and an optional decimal point.'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "the page at / is loaded",
+      "when": "the visitor types -5 into the Miles field",
+      "then": "the Kilometres field is empty, the Miles input has aria-invalid=\"true\", and its aria-describedby references an element whose text is 'Distance cannot be negative.'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "the page at / is loaded",
+      "when": "the visitor types 1000000001 into the Kilometres field",
+      "then": "the Miles field is empty, the Kilometres input has aria-invalid=\"true\", and its aria-describedby references an element whose text is 'Distance must be 1,000,000,000 or less.'",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "the Kilometres input shows an error after typing abc",
+      "when": "the visitor clears it and types 2, then ., then 5 as separate keystrokes",
+      "then": "after '2' Miles shows 1.242742 and no error message element is rendered; after '2.' Miles still shows 1.242742, no error message element is rendered and Kilometres does not have aria-invalid=\"true\"; after '2.5' Miles shows 1.553428 and still no error",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "the page at / is rendered",
+      "when": "the DOM is inspected",
+      "then": "there is a textbox with accessible name 'Kilometres' and one with accessible name 'Miles', both with inputmode=\"decimal\", and exactly one h1 that names the converter",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-11",
+      "given": "playwright.config.ts defines a project named 'chromium', sets use.baseURL from process.env.BASE_URL (default http://localhost:3000) and omits webServer when BASE_URL is set",
+      "when": "the Playwright test tagged @smoke opens /, types 10 into Kilometres and reads Miles",
+      "then": "it observes 6.213712 and 'pnpm test:e2e -- --project=chromium --grep @smoke' (the command in .github/workflows/ci.yml) exits 0",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-12",
+      "given": "a clean checkout of the feature branch",
+      "when": "'pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test -- --coverage && pnpm build' runs",
+      "then": "every step exits 0; the package.json test script is 'vitest run' so pnpm test runs once and terminates; @vitest/coverage-v8 is installed at the same version as vitest; and the ESLint config sets @typescript-eslint/no-explicit-any to error so a file under src/ containing ': any' fails pnpm lint",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-13",
+      "given": "the Kilometres input shows an error after typing abc",
+      "when": "the visitor types 5 into the Miles field",
+      "then": "the Kilometres field shows 8.04672, no error message element is rendered, and the Kilometres input no longer has aria-invalid=\"true\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-14",
+      "given": "the Zod schema exported from src/lib/distance-schema.ts",
+      "when": "safeParse is called with each of '', '  ', '-5', '-0', 'abc', '--1', '-', '1e3', '1000000001', '2.', '.5', ' 7 '",
+      "then": "'' and '  ' fail with 'Enter a distance.'; '-5' and '-0' fail with 'Distance cannot be negative.'; 'abc', '--1', '-' and '1e3' fail with 'Enter a number using digits and an optional decimal point.'; '1000000001' fails with 'Distance must be 1,000,000,000 or less.'; '2.', '.5' and ' 7 ' succeed with the numbers 2, 0.5 and 7",
+      "test": null,
+      "status": "failing"
+    }
+  ]
+}
