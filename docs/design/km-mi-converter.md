@@ -38,8 +38,10 @@ Non-functional:
   code or tests.
 - Privacy: inputs are synthetic numbers; nothing is stored or sent anywhere. No new env var.
 - Constraints from `CLAUDE.md` and the PRD: TypeScript strict with no `any`; pnpm only; Client
-  Component limited to the form; no edits to `ci.yml`/`deploy.yml`; PR ≤ 400 changed lines or
-  `large-pr-approved`/split (see [Failure modes](#failure-modes), FM-11).
+  Component limited to the form; no edits to `ci.yml`/`deploy.yml`. The 400-line `ci / size`
+  limit is already exceeded by this branch's docs alone (1,332 added lines before any code), so
+  the PR ships under `large-pr-approved`, applied by the owner before Integrate (decision in
+  [Failure modes](#failure-modes), FM-11).
 
 Resolved ambiguity (scope-gate round 3, non-blocking): the PRD's parsing rule 2 reads literally as
 "negative *and* non-zero", which would send `-0` to rule 4 and reject it, while AC-10 requires `-0` →
@@ -155,8 +157,9 @@ Files the Build stage creates (all new; the repo currently has none of them):
 | `src/app/layout.tsx` | Root layout, `<html lang="en">`, metadata title; imports `globals.css` |
 | `src/app/page.tsx` | Server Component: `<main><h1>Kilometres ⇄ miles</h1><Converter /></main>`; no `"use client"` |
 | `src/app/_components/converter.tsx` | The only Client Component (`"use client"`). Private folder (`_components`) so it is never a route segment and no new top-level directory is added to the `CLAUDE.md` layout |
-| `src/app/globals.css` | Minimal styling (readable widths, visible focus ring, error colour with a text prefix so colour is not the only cue). No Tailwind (ADR 0001) |
+| `src/app/globals.css` | Minimal styling (readable widths, visible focus ring). The error cue is CSS-only: `.error { border-left: 3px solid; font-weight: 600; color: … }` — a border and weight, not a text prefix, so colour is not the only cue (WCAG 1.4.1) and **no text is added to the DOM**: the `<p>` text equals `PARSE_ERRORS.*` exactly (AC-8..AC-11). No `::before` with text `content`, no icon glyph. No Tailwind (ADR 0001) |
 | `src/lib/conversion.ts` | Pure module above |
+| `scripts/strip-dashdash.mjs` | **Conditional** (only if U1 resolves "pnpm passes `--` through", see FM-9): ~10-line Node wrapper that drops a leading `--` from `process.argv` and spawns the named bin. New top-level folder; `CLAUDE.md` Layout gains a `scripts/` line (owner, outside-changes table) |
 | `tests/conversion.test.ts` | Unit: AC-5, AC-6, parser table for the pure part of AC-7..AC-11 |
 | `tests/converter.test.tsx` | Component (jsdom + Testing Library + user-event): AC-1..AC-4, AC-7..AC-12 |
 | `tests/setup.ts` | `import "@testing-library/jest-dom/vitest"` |
@@ -172,7 +175,7 @@ Converter markup contract (what the component and E2E tests select on):
        value={raw}
        aria-invalid={errorText ? "true" : undefined}          <!-- attribute absent when valid (AC-7, AC-12) -->
        aria-describedby={errorText ? "distance-error" : undefined} />
-{errorText && <p id="distance-error" class="error">{errorText}</p>}   <!-- unmounted when valid (AC-12) -->
+{errorText && <p id="distance-error" class="error">{errorText}</p>}   <!-- unmounted when valid (AC-12); text node is exactly errorText, nothing else -->
 
 <label for="direction">Direction</label>
 <select id="direction" value={from}>                            <!-- native select: keyboard + SR support for free -->
@@ -188,6 +191,10 @@ No `<form>` element: there is nothing to submit, and omitting it prevents Enter 
 explicit `aria-live="polite"` attribute is still set because AC-2 asserts it. The error `<p>` is
 deliberately *not* a live region (it mounts and unmounts); screen readers reach it through
 `aria-describedby` when the field is re-announced, which is the ARIA21 pattern the PRD chose.
+The `<p>` contains the message string and nothing else — no prefix text, no child element, no
+CSS-generated text — so `document.getElementById("distance-error").textContent` is
+character-for-character one of the `PARSE_ERRORS` values; the non-colour visual cue lives entirely
+in `globals.css` (border + weight) and the component test asserts the exact text (test plan below).
 
 Toolchain contract (`package.json`), fixed by ADR 0001:
 
@@ -198,8 +205,8 @@ Toolchain contract (`package.json`), fixed by ADR 0001:
 | `start` | `next start` | Used by Playwright `webServer` |
 | `typecheck` | `next typegen && tsc --noEmit` | `next-env.d.ts` is generated; AC-13 runs `typecheck` before `build` on a clean checkout (FM-8) |
 | `lint` | `eslint .` | `next lint` was removed in Next 16 (research F2) |
-| `test` | `vitest run` | Single run; works whether or not pnpm forwards a literal `--` (U1) |
-| `test:e2e` | `playwright test` | `ci.yml`/`deploy.yml` append `--project=chromium --grep @smoke` |
+| `test` | `vitest run` | Single run. Callers append `-- --coverage` (`ci.yml`, AC-13); whether the `--` reaches Vitest is U1, handled by FM-9 |
+| `test:e2e` | `playwright test` | Callers differ: `ci.yml` (`e2e-preview`) and AC-13 append `-- --project=chromium --grep @smoke`; `deploy.yml` (line 36) appends only `-- --grep @smoke` with **no project filter**. Both must select the same single test, so `playwright.config.ts` defines **exactly one project, named `chromium`** (`deploy.yml` installs only chromium; a second project would run with a missing browser there). U1 applies here too: FM-9 |
 | `packageManager` | `pnpm@10.<exact>` | `pnpm/action-setup` without a `version` input requires an exact pin (research F12) |
 
 Dependencies: `next@16`, `react@19`, `react-dom@19`; dev: `typescript@5`, `@types/node`,
@@ -217,8 +224,10 @@ Config essentials (the implementer owns the details; these are the points that d
   `test.include: ["tests/**/*.test.{ts,tsx}"]` (so `e2e/*.spec.ts` is never collected, FM-7),
   `test.setupFiles: ["tests/setup.ts"]`, `coverage.provider: "v8"`, `coverage.include: ["src/**"]`,
   no thresholds (PRD out of scope).
-- `playwright.config.ts`: `testDir: "e2e"`, one project named `chromium` (`--project=chromium` in
-  CI must match), `use.baseURL = process.env.BASE_URL ?? "http://localhost:3000"`, and
+- `playwright.config.ts`: `testDir: "e2e"`, `projects: [{ name: "chromium", use: devices["Desktop Chrome"] }]`
+  and no other project (constraint: `ci.yml`/AC-13 filter with `--project=chromium`, `deploy.yml`
+  filters by nothing and installs only chromium, so any extra project would either be skipped in
+  one caller or fail for a missing browser in the other), `use.baseURL = process.env.BASE_URL ?? "http://localhost:3000"`, and
   `webServer` only when `BASE_URL` is unset: `{ command: "pnpm start", url: "http://localhost:3000",
   reuseExistingServer: !process.env.CI, timeout: 120_000 }`. `pnpm start` is correct because every
   flow that runs `test:e2e` locally (AC-13, `devos-verify`, `deploy.yml`) builds first.
@@ -241,7 +250,7 @@ when the files exist):
 | AC-4 | `tests/converter.test.tsx` | type `100`, `selectOptions(direction, "mi")`, status reads `160.934 km` |
 | AC-5 | `tests/conversion.test.ts` | exact `toBe(1.609344)` for `miToKm(1)`; `Math.abs(...) <= 1e-12` and relative round-trip bound; `readFileSync("src/lib/conversion.ts")` and `match(/1\.609344/g).length === 1`; `MI_IN_KM === 1.609344` |
 | AC-6 | `tests/conversion.test.ts` | five exact string equalities |
-| AC-7..AC-11 | `tests/conversion.test.ts` (parser table, `it.each`) + `tests/converter.test.tsx` (DOM: error text, `aria-invalid`, `aria-describedby` → `#distance-error`, status empty) | `-0`, `1000000000000` accepted; `1000000000001`, `1000000000000.5` rejected |
+| AC-7..AC-11 | `tests/conversion.test.ts` (parser table, `it.each`) + `tests/converter.test.tsx` (DOM: error text, `aria-invalid`, `aria-describedby` → `#distance-error`, status empty) | `-0`, `1000000000000` accepted; `1000000000001`, `1000000000000.5` rejected. For each of the four messages the component test asserts **exact** text, not a substring: `expect(screen.getByText(PARSE_ERRORS.negative).textContent).toBe(PARSE_ERRORS.negative)` (or `toHaveTextContent(new RegExp("^" + escape(msg) + "$"))`), and that `input.getAttribute("aria-describedby")` is the id of that very element |
 | AC-12 | `tests/converter.test.tsx` | type `abc`, assert error, clear, type `5`, assert error gone, `aria-invalid` absent, status `3.107 mi` |
 | AC-13 | `e2e/smoke.spec.ts` (`test("converts and validates @smoke", …)`) + the command sequence itself in `ci / verify` and the local run | `goto("/")`, fill `100` → status `62.137 mi`; fill `abc` → error text visible |
 
@@ -257,18 +266,22 @@ when the files exist):
 | FM-6 | Huge digit strings (`"1" + 400 zeros`) or thousands of decimals | `Number()` → `Infinity` or underflow to `0` | Rule 5 (`Infinity > MAX_DISTANCE`) rejects; underflow yields a legitimate `0 mi`. Regexes are linear, so no ReDoS |
 | FM-7 | Vitest collects `e2e/smoke.spec.ts` (default include matches `*.spec.ts`) or Playwright collects `tests/` | `pnpm test` fails on `@playwright/test` imports, or E2E runs unit files | Vitest `include: tests/**/*.test.*`; Playwright `testDir: "e2e"` |
 | FM-8 | `tsc --noEmit` on a clean checkout before `next build` lacks `next-env.d.ts` (gitignored, generated) | AC-13 step 2 fails on CSS-module/Next types | `typecheck` = `next typegen && tsc --noEmit`; implementer verifies on a clean clone |
-| FM-9 | `pnpm test -- --coverage` forwards a literal `--` to Vitest (U1) | `ci / verify` fails | `test` is `vitest run`; implementer runs the exact CI command locally before the first push. If it fails, the only in-scope fix is inside `package.json`; `ci.yml` is not edited |
+| FM-9 | pnpm passes the literal `--` through to the script (U1). Affects **both** callers that use the `--` form: `pnpm test -- --coverage` (Vitest would see `--`) and `pnpm test:e2e -- --project=chromium --grep @smoke` / `-- --grep @smoke` (Playwright's CLI treats everything after `--` as positional test-file filters, so `--project=chromium`, `--grep`, `@smoke` become file patterns → "No tests found" → exit 1, AC-13 fails) | `ci / verify` fails; AC-13 fails; `deploy.yml` smoke fails | **Step 1 (always):** before the first push the implementer runs the exact AC-13 sequence locally on a clean clone, including `pnpm test -- --coverage` and `pnpm test:e2e -- --project=chromium --grep @smoke`, plus `deploy.yml`'s `pnpm test:e2e -- --grep @smoke`, and checks that ≥ 1 test ran. **Step 2 (only if a command fails because of the `--`):** the fallback stays inside the allowed files: add `scripts/strip-dashdash.mjs` (drops a leading `--` from `process.argv.slice(2)`, then `spawnSync` of the named bin from `node_modules/.bin` with `stdio: "inherit"`, exiting with its status) and point the scripts at it: `"test": "node scripts/strip-dashdash.mjs vitest run"`, `"test:e2e": "node scripts/strip-dashdash.mjs playwright test"`. Same behaviour with or without `--`, so local `pnpm test:e2e --grep @smoke` keeps working. `ci.yml`/`deploy.yml` are not edited. **Step 3:** whichever way U1 resolved (pass-through or stripped, pnpm version observed) is recorded in the learning note (outside-changes table) |
 | FM-10 | jsdom's `engines` rejects the resolved Node 22.x (U2); Vitest 5 floor (≥ 22.12) | `pnpm install --frozen-lockfile` or test run fails in CI | Pin jsdom 29 or Vitest 4 as the PRD allows; check `node --version` from `.nvmrc` resolution first |
-| FM-11 | Scaffold + tests + docs exceed 400 changed lines | `ci / size` fails | Bootstrap with `--empty --no-tailwind --src-dir --import-alias "@/*"`, delete starter assets, keep CSS tiny; if still > 400 the Tasks stage splits into `001-bootstrap` + `002-converter` under this PRD or the owner applies `large-pr-approved` |
+| FM-11 | `ci / size` counts every non-lockfile line on the PR against `main`. This branch **already** carries 1,332 added lines of docs alone (research 374, PRD 126, acceptance 110, this design ~300, ADRs 0001–0004 431) before a single line of code, so the limit is exceeded regardless of how small the scaffold is; pruning starter assets cannot bring the PR under 400 | `ci / size` is a required check on `main`/`develop`, so the PR cannot merge without the label | **Decision: path (a) — the PR ships under `large-pr-approved`.** The owner applies the label to this branch's PR after Gate 2 accepts the design and before the Integrate stage runs (labels do not re-trigger CI, so `ci / size` is re-run with `gh run rerun <id> --failed` after labelling). Recorded in the outside-changes table below with owner and timing. Path (b) — landing research/PRD/design/ADRs in a docs-only PR first — was rejected because the autonomous pipeline works on one branch per idea and would need orchestrator changes (`orchestrator/src/stages/integrate.ts`) that this run cannot make; it remains the right shape for future ideas once the orchestrator supports a docs PR per idea. The scaffold is still kept small (`--empty --no-tailwind --src-dir --import-alias "@/*"`, starter assets deleted, tiny CSS) so reviewers can read the code part of the diff, but that is hygiene, not what satisfies the check |
 | FM-12 | SSR/hydration mismatch from locale-dependent text | Hydration warning in dev; flicker | At SSR `raw === ""`, so no number is formatted on the server; locale is pinned anyway |
-| FM-13 | `--grep @smoke` shell quoting or project name mismatch | E2E selects zero tests; AC-13 requires ≥ 1 | Tag in the test title; project literally named `chromium`; run the exact `ci.yml` command locally |
+| FM-13 | `--grep @smoke` shell quoting, project name mismatch, or `deploy.yml`'s project-less invocation running a project whose browser is not installed | E2E selects zero tests (AC-13 requires ≥ 1) or fails on a missing browser in production smoke | Tag `@smoke` in the test title; exactly one project, literally named `chromium`; implementer runs both exact invocations locally — `pnpm test:e2e -- --project=chromium --grep @smoke` (AC-13/`ci.yml`) and `pnpm test:e2e -- --grep @smoke` (`deploy.yml`) — and confirms the same single test runs in each; FM-9 covers the `--` pass-through case for both |
 | FM-14 | Netlify adapter / `netlify.toml` requirements (U3) | Preview and production deploy jobs are already marked UNVERIFIED and disabled until `DEVOS_E2E_PREVIEW=enabled` | Out of this task's scope; owner handles at M4 (see below) |
 | FM-15 | Mobile keypads for `inputmode="decimal"` have no minus key | Visitors cannot type a negative — intended, negatives are an error (ADR 0002) | Error text still explains it for desktop users |
 
-Changes this design needs **outside** the files it may touch (none are blockers for an AC):
+Changes this design needs **outside** the files it may touch (the first row blocks merge, not an
+AC; the rest block nothing):
 
 | What | Where | Who / when |
 |---|---|---|
+| Apply the `large-pr-approved` label (FM-11: docs already 1,332 lines > 400), then re-run `ci / size` (`gh run rerun <id> --failed`) | This branch's PR on GitHub | **Owner**, after Gate 2 accepts this design and before the Integrate stage merges to `develop` |
+| Record how U1 resolved (pnpm version, whether `--` was passed through, whether `scripts/strip-dashdash.mjs` was needed) | `docs/learning/YYYY-MM-DD-km-mi-converter.md` | Finish stage via `/dev:learn-note`, from the implementer's local run (FM-9 step 3) |
+| Add a `scripts/` line to Layout **only if** FM-9 step 2 created `scripts/strip-dashdash.mjs` | `CLAUDE.md` | Owner, together with the placeholder replacement row below |
 | Align parsing rule 2 with AC-10 (`-0` accepted as `+0`; single rule, two outcomes) | `docs/prd/km-mi-converter.md` lines 34–35 | Next editor of the spec (Finish stage or owner); `acceptance.json` unchanged |
 | Fill Overview/Contracts from this doc; note the trust boundary is the browser only and `src/app/_components/` | `docs/architecture.md` | Build stage / implementer (DoD 10) |
 | Document how to run, test and build (`pnpm dev`, `devos-verify`, `pnpm test:e2e -- --grep @smoke`) | `README.md` | Implementer (DoD 10) |
