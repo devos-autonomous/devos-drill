@@ -47,7 +47,8 @@ Errors are rendered only after the field has been edited (`touched`), which is w
   harmless and covered by AC-9.
 - Follow-up: task 002 amends the PRD constraint and AC-9 with the `-0` rule (design *Follow-ups*).
 - Confirmation: unit tests in `tests/convert.test.ts` cover each branch (`""`, `"   "`, `"abc"`, `"12px"`,
-  `"1,5"`, `"NaN"`, `"Infinity"`, `"-5"`, `"-0"`, `"0"`, `"1e3"`, `"1e15"`, `"1e16"`); an ESLint `no-restricted-syntax`
-  rule or reviewer check that `z.coerce` and `type="number"` do not appear.
+  `"1,5"`, `"NaN"`, `"Infinity"`, `"-5"`, `"-0"`, `"0"`, `"1e3"`, `"1e15"`, `"1e16"`), which prove the
+  behaviour directly (`""` → `Enter a distance`, `"NaN"` → `Enter a number`, so a coercing input could
+  not pass them); plus a reviewer check that `z.coerce` and `type="number"` do not appear. No lint rule.
 - Revisit if: a locale-aware input becomes a goal (then V3 or `Intl.NumberFormat` parsing with a
   documented thousands-separator rule).

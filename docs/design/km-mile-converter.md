@@ -8,6 +8,8 @@ Related ADRs: [0001](../adr/0001-nextjs-app-router-on-netlify-adapter.md) stack 
 [0003](../adr/0003-text-input-with-zod-string-pipeline.md) input validation ·
 [0004](../adr/0004-raw-number-state-intl-display-single-constant.md) precision and display ·
 [0005](../adr/0005-single-input-with-direction-toggle.md) interaction model
+(these five files live in `docs/adr/` until task 001 moves them to `docs/decisions/`, the folder every
+other repo document names, and rewrites the five links above to `../decisions/…`; see *Follow-ups*).
 
 This is the first code in the repository. Everything below is new; nothing existing changes except the
 placeholder docs named under *Follow-ups in other files*.
@@ -27,9 +29,11 @@ Functional (each maps to an AC in the acceptance contract):
 
 Non-functional:
 
-- Satisfies the pre-existing CI contract without editing it: Node 22 (`.nvmrc`), pnpm, scripts `typecheck`,
-  `lint`, `test` (tolerates `-- --coverage`), `build` (emits `.next`), `test:e2e` honouring `BASE_URL`,
-  a Playwright project named `chromium` and tag `@smoke`.
+- Satisfies the pre-existing CI contract without editing it: Node 22 (`.nvmrc`), pnpm selected by the
+  `packageManager` field (`ci.yml` calls `pnpm/action-setup` with no `version`, so that field is the only
+  place the version can come from), scripts `typecheck`, `lint`, `test` (tolerates `-- --coverage`),
+  `build` (emits `.next`), `start`, `test:e2e` honouring `BASE_URL`, a Playwright project named
+  `chromium` and tag `@smoke`.
 - TypeScript strict, no `any`; Zod at the only boundary (the input field); no server actions, env vars,
   cookies, network calls, persistence, analytics or personal data.
 - Deterministic tests: fixed `en-US` locale for display so the expected strings in the ACs hold on every
@@ -63,6 +67,7 @@ No HTTP API, server action or route handler. The only contract is the pure modul
 ```ts
 export const KM_PER_MILE = 1.609344;                 // NIST SP 811 B.9; the single constant
 export const MAX_DISTANCE = 1e15;                    // inclusive upper bound
+export const MAX_DISTANCE_MESSAGE = 'Distance must be 1,000,000,000,000,000 or less' as const;
 export type Direction = 'kmToMi' | 'miToKm';
 export function kmToMiles(km: number): number;       // km / KM_PER_MILE
 export function milesToKm(mi: number): number;       // mi * KM_PER_MILE  (milesToKm(1) === 1.609344 exactly)
@@ -74,7 +79,7 @@ export type ParseResult =
   | { ok: false; message: DistanceError };
 export type DistanceError =
   | 'Enter a distance' | 'Enter a number' | 'Distance cannot be negative'
-  | 'Distance must be 1,000,000,000,000,000 or less';
+  | typeof MAX_DISTANCE_MESSAGE;
 export function parseDistance(raw: string): ParseResult;   // safeParse + first issue message → ParseResult
 
 export function formatDistance(value: number, unit: 'mi' | 'km'): string; // Intl en-US, max 4 fraction digits, then ` mi`/` km`
@@ -82,13 +87,17 @@ export function formatDistance(value: number, unit: 'mi' | 'km'): string; // Int
 
 `distanceSchema` (V1 from the PRD): `z.string().trim()` → `.min(1, 'Enter a distance')` →
 `.regex(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/, 'Enter a number')` → `.transform(Number)` →
-`.pipe(z.number().nonnegative('Distance cannot be negative').max(MAX_DISTANCE, 'Distance must be 1,000,000,000,000,000 or less'))`
+`.pipe(z.number().nonnegative('Distance cannot be negative').max(MAX_DISTANCE, MAX_DISTANCE_MESSAGE))`
 → `.transform((n) => (Object.is(n, -0) ? 0 : n))`. The `-0` normalisation closes the scope-gate finding
 (`"-0"` otherwise renders `-0 mi`; verified on Node 24 with the display rule). Never `z.coerce.number()`.
 
 `parseDistance` maps the *first* Zod issue to a `DistanceError`; the four messages are the only strings
-the UI shows, so the union type keeps the component and the tests honest. The upper-bound message text is
-derived from `MAX_DISTANCE` with the same `Intl` formatter rather than typed twice.
+the UI shows, so the union type keeps the component and the tests honest. The upper-bound message is typed
+once as the `const` literal `MAX_DISTANCE_MESSAGE` (so it is a member of the union without a cast, and is
+the Zod `max` message); it is *not* built at runtime from the formatter, which would yield a plain
+`string`. The bound and the text are kept in step by one unit test in `tests/convert.test.ts`:
+`formatDistance(MAX_DISTANCE, 'km') === '1,000,000,000,000,000 km'` and `MAX_DISTANCE_MESSAGE` contains
+that same digit group — change either and the test fails.
 
 ### Page `/` (`src/app/page.tsx` → renders `src/app/converter.tsx`, `'use client'`)
 
@@ -146,23 +155,30 @@ Files the feature introduces (scaffold files listed under task 001):
 | `src/app/layout.tsx` | html/body shell, `metadata` title |
 | `src/app/page.tsx` | server component that renders `<Converter />` (keeps the route prerenderable) |
 | `src/app/converter.tsx` | the `'use client'` form described under *APIs → Page* |
-| `tests/convert.test.ts` | AC-4 plus every schema branch (AC-5–AC-9 at the module level) |
+| `tests/convert.test.ts` | AC-4 plus every schema branch (AC-5–AC-9 at the module level) and the `MAX_DISTANCE` ↔ `MAX_DISTANCE_MESSAGE` consistency test |
 | `tests/converter.test.tsx` | RTL: AC-1, AC-2, AC-3, AC-5–AC-10 through the DOM contract |
 | `e2e/smoke.spec.ts` | AC-11, `{ tag: '@smoke' }`, project `chromium` |
 
 Tasks (the implementer creates `docs/tasks/NNN-*.md` from `000-template.md`; numbering is theirs):
 
-- **Task 001 — scaffold**: `package.json` (scripts `dev`, `build`, `typecheck: tsc --noEmit`, `lint: eslint .`,
-  `test: vitest run`, `test:e2e: playwright test`), `pnpm-lock.yaml`, `tsconfig.json` (strict),
-  `next.config.ts` (no `output: 'export'`; drop anything `create-next-app` generated that the app does
-  not use), `eslint.config.mjs` (flat config, `eslint-config-next/core-web-vitals` + `/typescript`),
-  `vitest.config.mts` (`environment: 'jsdom'`, setup file importing `@testing-library/jest-dom/vitest`,
-  coverage provider v8), `playwright.config.ts` (`baseURL: process.env.BASE_URL ?? 'http://localhost:3000'`,
-  project `chromium`, `webServer` only when `BASE_URL` is unset, `reuseExistingServer: !process.env.CI`),
-  `src/app/layout.tsx`, a placeholder `src/app/page.tsx`, one trivial unit test and one `@smoke` e2e so
-  every CI step runs green. Also the doc follow-ups listed below that describe the stack. Expected to
-  exceed 400 lines even without the lockfile → label `large-pr-approved` (configs are not splittable
-  without breaking CI in between).
+- **Task 001 — scaffold**: `package.json` with `"packageManager": "pnpm@<exact version, e.g. 10.x.y>"`
+  (required: `ci.yml`, `staging.yml` and `deploy.yml` call `pnpm/action-setup` without a `version`
+  input, so it reads this field and fails the job if it is missing) and `"engines": { "node": ">=22.12" }`
+  (documents the Vitest 5 floor; optional), scripts `dev`, `build: next build`, `start: next start`,
+  `typecheck: tsc --noEmit`, `lint: eslint .`, `test: vitest run`, `test:e2e: playwright test`;
+  `pnpm-lock.yaml`; `tsconfig.json` (strict); `next.config.ts` (no `output: 'export'`; drop anything
+  `create-next-app` generated that the app does not use); `eslint.config.mjs` (flat config,
+  `eslint-config-next/core-web-vitals` + `/typescript`); `vitest.config.mts` (`environment: 'jsdom'`,
+  setup file importing `@testing-library/jest-dom/vitest`, coverage provider v8); `playwright.config.ts`
+  (`baseURL: process.env.BASE_URL ?? 'http://localhost:3000'`, project `chromium`, and — only when
+  `BASE_URL` is unset — `webServer: { command: 'pnpm build && pnpm start', url: 'http://localhost:3000',
+  reuseExistingServer: !process.env.CI }`, so AC-11 runs against the built app locally and in the
+  `e2e-smoke` job, while `deploy.yml` with `BASE_URL` set starts nothing); `src/app/layout.tsx`, a
+  placeholder `src/app/page.tsx`, one trivial unit test and one `@smoke` e2e so every CI step runs green;
+  `git mv docs/adr/000[1-5]-*.md docs/decisions/` (numbers kept; `docs/decisions/` holds only the
+  template so nothing clashes) and the five link rewrites at the top of this file. Also the doc
+  follow-ups listed below that describe the stack. Expected to exceed 400 lines even without the
+  lockfile → label `large-pr-approved` (configs are not splittable without breaking CI in between).
 - **Task 002 — converter feature**: `src/lib/convert.ts`, `src/app/converter.tsx`, real `page.tsx`, the three
   test files, `CHANGELOG.md` entry, learning note + `INDEX.md` line. Estimated ≈ 300 lines, inside the gate.
 
@@ -178,14 +194,16 @@ Vitest 5 (Node ≥ 22.12, which `setup-node` resolves from `.nvmrc`); jsdom pinn
 | `CLAUDE.md` | Replace the stack placeholders: Next.js 16 App Router, TypeScript strict, Zod 4, Vitest + RTL, Playwright, Netlify; no database, no auth; local database row → "none" | 001 |
 | `docs/architecture.md` | Add a "km-mile-converter" section: the mermaid above, "Data model: none", contract = `distanceSchema` | 001 (stack) / 002 (contract) |
 | `README.md` | What the app does, `pnpm install --frozen-lockfile`, `pnpm dev`, verify and e2e commands | 001 |
-| `docs/runbook.md` | Environment variables table: only `BASE_URL` (CI-injected, e2e only); migrations: none | 001 |
+| `docs/runbook.md` | Environment variables table: only `BASE_URL` (CI-injected, e2e only); migrations: none. Release section: "the Sentry release step in `deploy.yml` needs a Sentry project (`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` on the `production` environment) or an owner-made workflow change; no app code depends on it". Incidents: no Sentry SDK in the app; first check is the Netlify deploy log | 001 |
 | `docs/prd/km-mile-converter.md` | Record the `-0` rule in the V1 constraint (line 86): `"-0"` is valid and displays `0 mi`/`0 km`; add `-0` to AC-9 and to `acceptance.json` | 002 (spec amendment in the same PR, test included) |
-| `docs/decisions/` vs `docs/adr/` | This design was asked to write ADRs to `docs/adr/`, while `CLAUDE.md`, the PR template and `docs/architecture.md` point at `docs/decisions/`. Either move `docs/adr/000[1-5]-*.md` into `docs/decisions/` (keeping numbers) or update the three references | 001 (owner's call; the move is a `git mv`) |
+| `docs/adr/000[1-5]-*.md` → `docs/decisions/` | Decided: move, do not re-point. `git mv` the five ADRs into `docs/decisions/` keeping their numbers, then rewrite the five *Related ADRs* links in this design to `../decisions/…`. `CLAUDE.md`, the PR template, `docs/architecture.md` and the learning-note template already say `docs/decisions/`, so moving five files touches less than editing four references to a second folder | 001 |
 
 ## Failure modes
 
 | Failure | Effect | Detection | Mitigation |
 |---|---|---|---|
+| `package.json` lacks `packageManager` | `pnpm/action-setup` (called with no `version` in `ci.yml`, `staging.yml`, `deploy.yml`) errors "No pnpm version is specified" → `verify`, `build` and `e2e-smoke` red before install | First CI run of task 001; locally `corepack`/pnpm warns on mismatch | Set `"packageManager": "pnpm@<exact>"` in task 001 and keep it in step with the lockfile's pnpm; never add a `version` input to the workflows |
+| `deploy.yml` runs `@sentry/cli releases new` after every production deploy, but the app has no Sentry SDK and no Sentry project is configured | The Sentry step fails after the site is already live → the run shows red although the deploy and smoke succeeded | `gh run watch` on the first Gate 4 dispatch | Owner-only: create a Sentry project and set the three `production` environment secrets/vars, or edit `deploy.yml` (Gate 4 file, not touched by any task). The app code stays Sentry-free; the runbook follow-up above records this |
 | `pnpm test -- --coverage` forwards the literal `--` to Vitest | `--coverage` becomes a file filter → "no test files found", CI `verify` red | First CI run of task 001 | Expected to be stripped (npm-compatible form). If not, change the script, never the workflow: `"test": "vitest run --coverage"` and have `devos-verify` call the same script |
 | jsdom/Vitest `engines` reject the Node 22.x that `setup-node` resolves | `pnpm install` warning or runtime error | `pnpm install` output locally under Node 22 | Pin jsdom to a 22-compatible release; bumping `.nvmrc` to 24 is a separate owner PR because `ci.yml`/`deploy.yml` read it |
 | `create-next-app` enables Cache Components or other defaults | `next build` warnings/errors unrelated to the feature | `pnpm build` in task 001 | Delete generated config the page does not need; the page is a client component and prerenders either way |
