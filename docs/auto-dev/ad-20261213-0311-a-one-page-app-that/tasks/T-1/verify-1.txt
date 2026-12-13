@@ -1,0 +1,1 @@
+VERIFY_RESULT: pass tests=pass lint=pass types=pass build=pass e2e=skip

@@ -1,0 +1,20 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "docs/runbook.md",
+        "line": 27,
+        "category": "definition-of-done",
+        "summary": "The new env var BASE_URL is now in the runbook table but still missing from `.env.example`. This was flagged in review-1 and only half fixed.",
+        "failure": "`playwright.config.ts:5` reads `process.env.BASE_URL`. `docs/runbook.md:27` still says \"Every variable is listed in `.env.example`\", but `.env.example` lists only template placeholders and has no `BASE_URL` entry. DoD item 6 requires the var in both places. A developer who copies `.env.example` will not learn the variable exists.",
+        "fix": "Add `BASE_URL=\"\"` to `.env.example` with a comment marking it optional and test-only. Alternatively, reword runbook line 27 so test-time variables are explicitly exempt."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}
