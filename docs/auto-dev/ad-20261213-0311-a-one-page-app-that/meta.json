@@ -115,6 +115,6 @@
   "maxTurnsPerStage": 60,
   "maxBudgetUsdPerStage": 10,
   "branch": "feature/ad-20261213-0311-a-one-page-app-that",
-  "verifiedSha": "14e6b7893d6e4940eaa3253ac016540b7126c1e7",
+  "verifiedSha": "aa746a19a47d2a477d19fff88d49572b1f8d6636",
   "origin": "https://github.com/devos-autonomous/devos-drill.git"
 }

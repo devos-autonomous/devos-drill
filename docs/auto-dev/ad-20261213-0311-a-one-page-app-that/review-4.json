@@ -1,0 +1,38 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "src/app/converter.tsx",
+        "line": 27,
+        "category": "correctness",
+        "summary": "The status line shows the visitor's own input after formatDistance (max 6 decimals), so small valid inputs are announced as 0.",
+        "failure": "Type \"0.0000001\" into Kilometres. parseDistance accepts it, but the role=\"status\" region reads \"0 km = 0 mi\" and Miles shows \"0\". Screen-reader users are told their input was zero, which is wrong and is not the value they typed.",
+        "fix": "Use the trimmed raw source text in the status (or format it with more precision), and only round the derived value. Add a component test for a sub-1e-6 input."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "e2e/smoke.spec.ts",
+        "line": 3,
+        "category": "acceptance",
+        "summary": "AC-10 needs `pnpm test:e2e --grep @smoke` to exit 0 against the built app, but verify reports e2e=skip and no run or trace was attached. No jsdom test can stand in for AC-10.",
+        "failure": "VERIFY_RESULT is e2e=skip and acceptance.json still lists AC-10 (and AC-1, 2, 4–7, 9, 11, 12 e2e) as \"failing\". Nothing shows the Playwright webServer config, the production build and the smoke spec work together. The PR could merge with a broken e2e setup.",
+        "fix": "Run `pnpm exec playwright install chromium && pnpm build && pnpm test:e2e` somewhere browsers are available, attach the output or a trace, and update the AC statuses."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "e2e/converter.spec.ts",
+        "line": 1,
+        "category": "diff-size",
+        "summary": "The diff is about 1,500 changed lines without the lockfile and docs/auto-dev artefacts (about 750 in src, tests, e2e and config alone). The 400-line limit is exceeded and the large-pr-approved label could not be confirmed from here.",
+        "failure": "`git diff --numstat` without pnpm-lock.yaml and docs/auto-dev totals far more than 400 lines. pr-body.md line 49 says an owner label resolves this, but the label is not shown in the reviewed artefacts.",
+        "fix": "Confirm the PR has the `large-pr-approved` label, or split the scaffold/config from the feature."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}
