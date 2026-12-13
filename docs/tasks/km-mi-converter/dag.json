@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "Bootstrap Next.js 16 App Router project: pnpm scripts, strict tsconfig, ESLint 9, Vitest + Testing Library, Playwright (BASE_URL-aware), root layout, stack ADR",
+      "dependsOn": [],
+      "acceptance": [],
+      "paths": [
+        "package.json",
+        "pnpm-lock.yaml",
+        ".gitignore",
+        ".npmrc",
+        "tsconfig.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "eslint.config.mjs",
+        "vitest.config.ts",
+        "vitest.setup.ts",
+        "playwright.config.ts",
+        "src/app/layout.tsx",
+        "src/app/globals.css",
+        "docs/decisions/0001-*.md",
+        "docs/architecture.md",
+        "docs/runbook.md"
+      ]
+    },
+    {
+      "id": "T-2",
+      "title": "Pure conversion module src/lib/conversion.ts: MI_IN_KM, kmToMi, miToKm, ordered parseDistance validator (four error messages), formatDistance (en-GB, 3 fraction digits)",
+      "dependsOn": ["T-1"],
+      "acceptance": ["AC-5", "AC-6"],
+      "paths": [
+        "src/lib/conversion.ts",
+        "tests/conversion.test.ts"
+      ]
+    },
+    {
+      "id": "T-3",
+      "title": "Converter page at /: client form (decimal Distance input, direction control defaulting km → mi, aria-live result, accessible error), @smoke E2E, changelog, learning note, README",
+      "dependsOn": ["T-1", "T-2"],
+      "acceptance": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12", "AC-13"],
+      "paths": [
+        "src/app/page.tsx",
+        "src/app/page.module.css",
+        "src/components/**",
+        "tests/converter.test.tsx",
+        "e2e/converter.spec.ts",
+        "CHANGELOG.md",
+        "README.md",
+        "docs/learning/**"
+      ]
+    }
+  ]
+}
