@@ -28,13 +28,14 @@ Every variable is listed in `.env.example`. Secrets live in the host and in GitH
 The app itself reads no environment variables. `BASE_URL` is read only by `playwright.config.ts`
 at test time (target a deployed preview; unset, Playwright runs `pnpm start` after a `pnpm build`).
 
+| Name | Where set | Used by |
+|---|---|---|
+| `BASE_URL` | local shell / CI (optional) | `playwright.config.ts` (test-time only; unset = local `pnpm start`) |
+
 ## Local checks
 `pnpm install --frozen-lockfile`, then `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 E2E needs a one-time `pnpm exec playwright install chromium`, then `pnpm build && pnpm test:e2e`.
 Node must be `>=22.12` (`engines` + `engine-strict` in `.npmrc`).
-| Name | Where set | Used by |
-|---|---|---|
-| `<NAME>` | <host / Actions secret> | <what> |
 
 ## Incidents
 <Where alerts arrive (Sentry), who is paged, first checks.>

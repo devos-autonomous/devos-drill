@@ -12,4 +12,7 @@ rename Unreleased to [X.Y.Z] - YYYY-MM-DD and add a compare link below. -->
 
 ## [Unreleased]
 
+### Added
+- Placeholder home page for the km ↔ mi converter, served at `/`, on a Next.js 16 app.
+
 [unreleased]: https://github.com/<owner>/<repo>/commits/main
