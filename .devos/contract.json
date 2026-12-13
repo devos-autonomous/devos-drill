@@ -1,0 +1,75 @@
+{
+  "task": "docs/prd/km-mi-converter.md",
+  "tests": [
+    "tests/conversion.test.ts",
+    "tests/converter.test.tsx",
+    "e2e/converter.spec.ts"
+  ],
+  "items": [
+    {
+      "id": "AC-1",
+      "test": "tests/converter.test.tsx > converter page > AC-1: initial page has heading, Distance text field, km → mi default, empty result, no error",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-2",
+      "test": "tests/converter.test.tsx > converter page > AC-2: km → mi converts live for 100, ' 100 ' and .5",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-3",
+      "test": "tests/converter.test.tsx > converter page > AC-3: mi → km converts 10 to 16.093 km",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-4",
+      "test": "tests/converter.test.tsx > converter page > AC-4: switching direction re-converts the entered value",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-5",
+      "test": "tests/conversion.test.ts > conversion > AC-5: converts with the exact international mile and round-trips within 1e-12",
+      "failingOutput": "Error: Cannot find module '../src/lib/conversion' imported from tests/conversion.test.ts"
+    },
+    {
+      "id": "AC-6",
+      "test": "tests/conversion.test.ts > conversion > AC-6: formats en-GB with at most 3 fraction digits, halfExpand, and a unit suffix",
+      "failingOutput": "Error: Cannot find module '../src/lib/conversion' imported from tests/conversion.test.ts"
+    },
+    {
+      "id": "AC-7",
+      "test": "tests/converter.test.tsx > converter page > AC-7: empty or whitespace-only input shows no result and no error in both directions",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-8",
+      "test": "tests/converter.test.tsx > converter page > AC-8: non-numeric input shows 'Enter a number such as 12.5' linked via aria-describedby",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-9",
+      "test": "tests/converter.test.tsx > converter page > AC-9: comma decimals show the dot-separator message",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-10",
+      "test": "tests/converter.test.tsx > converter page > AC-10: negatives are rejected; -0 is accepted as 0 mi",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-11",
+      "test": "tests/converter.test.tsx > converter page > AC-11: values above 1e12 are rejected; exactly 1e12 is accepted",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-12",
+      "test": "tests/converter.test.tsx > converter page > AC-12: correcting invalid input clears the error and shows the result",
+      "failingOutput": "Error: Failed to resolve import \"../src/app/page\" from tests/converter.test.tsx. Does the file exist?"
+    },
+    {
+      "id": "AC-13",
+      "test": "e2e/converter.spec.ts > AC-13: @smoke converts 100 km and reports invalid input on the served page",
+      "failingOutput": "ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND  No package.json was found (no test:e2e script / Playwright webServer yet)"
+    }
+  ]
+}
