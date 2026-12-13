@@ -24,9 +24,12 @@
 <Command run by deploy.yml before the deploy, e.g. `pnpm prisma migrate deploy`. Never from a laptop or an agent.>
 
 ## Environment variables
-Every variable is listed in `.env.example`. Secrets live in the host and in GitHub Actions secrets.
-The app itself reads no environment variables. `BASE_URL` is read only by `playwright.config.ts`
-at test time (target a deployed preview; unset, Playwright runs `pnpm start` after a `pnpm build`).
+Every variable the app reads at build or run time is listed in `.env.example`. Secrets live in the
+host and in GitHub Actions secrets. Test-time variables are exempt from `.env.example` and listed
+only in the table below.
+The app itself reads no environment variables. `BASE_URL` is a test-time variable read only by
+`playwright.config.ts` (target a deployed preview; unset, Playwright runs `pnpm start` after a
+`pnpm build`).
 
 | Name | Where set | Used by |
 |---|---|---|
