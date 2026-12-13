@@ -1,0 +1,29 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "src/lib/convert.ts",
+        "line": 30,
+        "category": "correctness",
+        "summary": "Negative zero gets past the non-negative check and shows up as \"-0\" in the field and the status line.",
+        "failure": "Typing \"-0\" (or \"-0.000\") in the Kilometres field matches DECIMAL_PATTERN. Number(\"-0\") is -0, and z.number().nonnegative() accepts it because -0 >= 0. formatDistance(-0) then calls Intl.NumberFormat('en-US'), which outputs \"-0\". The Miles field shows \"-0\" and the role=status line reads \"-0 km = -0 mi\". So a minus sign is shown for a distance the app says can't be negative, and there's no error.",
+        "fix": "Normalise -0 to 0 in the transform, e.g. `.transform((s) => Number(s) + 0)` or `Object.is(n, -0) ? 0 : n`. Alternatively, add `signDisplay: 'negative'` to the formatter. Add a unit test that parseDistance(\"-0\") and the formatted output don't produce \"-0\"."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "src/app/converter.tsx",
+        "line": 1,
+        "category": "diff-size",
+        "summary": "The diff is well over 400 changed lines, and I found no record of a large-pr-approved label.",
+        "failure": "Leaving out pnpm-lock.yaml and docs/auto-dev, the branch still changes about 1,900 lines. Source, tests and config alone are about 780 lines, and ADRs, PRD, design and stories add about 1,100. CLAUDE.md Definition of done #3 sets a limit of 400 lines unless the PR is labeled `large-pr-approved`. research.md:295 suggested splitting the work into a scaffold PR and a converter PR, or applying that label.",
+        "fix": "Apply the `large-pr-approved` label to the integration PR, or split it into a scaffold/toolchain PR and a converter PR."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "Scaffold Next.js 16 App Router project (pnpm, TS strict, ESLint flat config, Vitest + RTL, Playwright) with typecheck/lint/test/build/test:e2e scripts running on a placeholder page",
+      "dependsOn": [],
+      "acceptance": [],
+      "paths": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "tsconfig.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "eslint.config.mjs",
+        "vitest.config.ts",
+        "playwright.config.ts",
+        ".gitignore",
+        ".nvmrc",
+        "src/app/layout.tsx",
+        "src/app/page.tsx",
+        "src/app/globals.css",
+        "tests/setup.ts",
+        "README.md",
+        "docs/architecture.md",
+        "docs/runbook.md"
+      ]
+    },
+    {
+      "id": "T-2",
+      "title": "Pure conversion module src/lib/convert.ts: KM_PER_MILE=1.609344, kmToMiles, milesToKm, Zod parseDistance (plain decimal, non-negative, <= 1e15, fixed errors) and en-US no-grouping formatter",
+      "dependsOn": ["T-1"],
+      "acceptance": ["AC-3", "AC-8"],
+      "paths": [
+        "src/lib/convert.ts",
+        "tests/convert.test.ts"
+      ]
+    },
+    {
+      "id": "T-3",
+      "title": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note",
+      "dependsOn": ["T-2"],
+      "acceptance": ["AC-1", "AC-2", "AC-4", "AC-5", "AC-6", "AC-7", "AC-9", "AC-10", "AC-11", "AC-12"],
+      "paths": [
+        "src/app/page.tsx",
+        "src/app/converter.tsx",
+        "tests/converter.test.tsx",
+        "e2e/converter.spec.ts",
+        "e2e/smoke.spec.ts",
+        "CHANGELOG.md",
+        "docs/learning/**"
+      ]
+    }
+  ]
+}

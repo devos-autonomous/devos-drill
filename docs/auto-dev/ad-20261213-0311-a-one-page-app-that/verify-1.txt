@@ -1,0 +1,25 @@
+VERIFY_RESULT: fail tests=fail lint=fail types=fail build=fail e2e=skip
+
+> km-mi-converter@0.1.0 test /work/runs/20261213T031113Z-7/devos-autonomous/devos-drill-ad-20261213-0311-a-one-page-app-that
+> vitest run
+
+sh: 1: vitest: not found
+ ELIFECYCLE  Test failed. See above for more details.
+
+> km-mi-converter@0.1.0 lint /work/runs/20261213T031113Z-7/devos-autonomous/devos-drill-ad-20261213-0311-a-one-page-app-that
+> eslint .
+
+sh: 1: eslint: not found
+ ELIFECYCLE  Command failed.
+
+> km-mi-converter@0.1.0 typecheck /work/runs/20261213T031113Z-7/devos-autonomous/devos-drill-ad-20261213-0311-a-one-page-app-that
+> tsc --noEmit
+
+sh: 1: tsc: not found
+ ELIFECYCLE  Command failed.
+
+> km-mi-converter@0.1.0 build /work/runs/20261213T031113Z-7/devos-autonomous/devos-drill-ad-20261213-0311-a-one-page-app-that
+> next build
+
+sh: 1: next: not found
+ ELIFECYCLE  Command failed.

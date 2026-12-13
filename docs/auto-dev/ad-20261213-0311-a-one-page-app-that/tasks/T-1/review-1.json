@@ -1,0 +1,29 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "CHANGELOG.md",
+        "line": 13,
+        "category": "definition-of-done",
+        "summary": "The PR changes code, but `## [Unreleased]` has no entry and nothing shows a skip-changelog label.",
+        "failure": "This PR adds a whole app (package.json and src/app/*) that serves a page at `/`, yet CHANGELOG.md under [Unreleased] (line 13) is still empty. `ci / changelog` fails a code PR that has neither an entry nor the label.",
+        "fix": "Add an 'Added' line under [Unreleased], for example a placeholder converter page and toolchain. Or, if the scaffold counts as not user-visible, apply the `skip-changelog` label."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "docs/runbook.md",
+        "line": 31,
+        "category": "definition-of-done",
+        "summary": "The new env var BASE_URL isn't in `.env.example` or the runbook's env table, and the new 'Local checks' heading now sits between the env-var text and its table.",
+        "failure": "playwright.config.ts:5 reads `process.env.BASE_URL`. The repo has no `.env.example`, even though runbook line 27 says every variable is listed there. The new `## Local checks` section (lines 31-34) was inserted above the `| Name | Where set | Used by |` table (lines 35-37). That table now belongs to 'Local checks', has no blank line before it, and still only holds the `<NAME>` placeholder row. DoD item 6 is not met.",
+        "fix": "Add `BASE_URL=` with a comment to `.env.example`. Move the 'Local checks' section below the env table, and add a `BASE_URL | local shell / CI | playwright.config.ts (test-time only)` row to the table."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}

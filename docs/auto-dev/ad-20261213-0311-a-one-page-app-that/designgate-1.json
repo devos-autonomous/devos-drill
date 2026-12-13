@@ -1,0 +1,59 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "SHOULD-FIX",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 147,
+      "category": "missing decision / toolchain",
+      "summary": "Pinning .nvmrc to `22.12` fixes CI and the build on Node 22.12.0, a December 2024 release that is missing every later 22.x security patch.",
+      "failure": "actions/setup-node reads `node-version-file: .nvmrc` (.github/workflows/ci.yml:36, 96, 126) and treats `22.12` as a semver range. The only release in that range is 22.12.0, so CI and the future deploy build would run on an unpatched runtime. Today `.nvmrc` is `22` (.nvmrc:1), which already resolves to the latest 22.x, and that version is at least 22.12, as research.md:299 notes. The design swaps a floating patched version for a frozen old one to guard against local machines.",
+      "fix": "In the Components toolchain table (line 147) and the 'Required changes' row (line 170), keep `.nvmrc` at `22` and enforce the floor with `\"engines\": { \"node\": \">=22.12\" }` in package.json. If an exact pin is wanted, pin a current 22.x patch and name it. Update the failure-mode row at line 191 to match."
+    },
+    {
+      "severity": "SHOULD-FIX",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 176,
+      "category": "missing decision / acceptance evidence",
+      "summary": "Nothing in CI runs AC-10's e2e half, and the design never says how its evidence is produced.",
+      "failure": "AC-10 (acceptance.json:80-81) requires `pnpm test:e2e --grep @smoke` against the built app to exit 0. The ci.yml `verify` job (lines 28-41) neither installs Playwright browsers nor runs e2e. `e2e-preview` is gated off by DEVOS_E2E_PREVIEW, and its deploy path does not work for this build (ADR-0003). The design says 'No change needed' (line 176). The README row (line 174) leaves out `pnpm exec playwright install chromium`, so a fresh clone fails at e2e with 'Executable doesn't exist'. AC-10 could then be marked passing with no recorded run.",
+      "fix": "Add a short 'AC-10 evidence' paragraph to the design. AC-10 is closed in PR 2 by a local run of `pnpm install --frozen-lockfile && pnpm exec playwright install chromium && pnpm build && pnpm test:e2e --grep @smoke`. The output, or a Playwright trace, is attached to the PR to satisfy CLAUDE.md DoD 5. CI coverage of e2e is deferred to M4 (preview) and stated as a known gap, not 'no change needed'. Add the browser-install step to the README row at line 174."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 138,
+      "category": "verification gap",
+      "summary": "The design asserts that `pnpm test -- --coverage` becomes `vitest run --coverage`, but nothing checks that coverage actually runs. A dropped flag still exits 0.",
+      "failure": "How pnpm forwards a literal `--` depends on the pnpm version. If the `--` reaches Vitest's CLI, `--coverage` is treated as a positional argument after `--` and silently ignored. AC-10 would still pass because only exit codes are checked, but coverage would never be produced. research.md:108-114 checked Vitest's flag, not how pnpm forwards arguments.",
+      "fix": "In the toolchain table (line 138) or the failure-mode row (line 189), add a confirmation step: after `pnpm test -- --coverage`, check that `coverage/` exists or that the v8 coverage table appears in the output. If it does not, change the script so that `pnpm test -- --coverage` reaches Vitest correctly. Do not edit ci.yml."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 116,
+      "category": "correctness / failure modes",
+      "summary": "'Re-parseable by construction' holds for the number format only. The design does not record two cases where the derived value is accepted input but behaves unexpectedly.",
+      "failure": "(1) 1e15 in the miles field is valid (AC-7) and derives km = 1609344000000000. That is above MAX_DISTANCE, so editing the derived km field (the AC-11 interaction) immediately shows the max error. (2) The 6-fraction-digit formatter turns small non-zero sources into 0. Typing 0.0000001 km gives a miles field of `0` and a status of `0 km = 0 mi`, which misstates what the visitor typed. Neither case is in the Failure modes table (lines 179-195).",
+      "fix": "Add two rows to Failure modes: (a) a derived value above MAX_DISTANCE is rejected when edited, accepted because it needs input above 6.2e14 mi; (b) sub-1e-6 values display as 0, accepted. Narrow the wording at line 116 to 'format re-parseable (AC-11)'. Do not add components or logic."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 172,
+      "category": "contradiction with spec / scope",
+      "summary": "Four ADRs contradict the PRD's out-of-scope line 'ADRs (no hard-to-reverse decision)'. The design resolves this by asking for a PRD edit rather than by cutting scope.",
+      "failure": "docs/prd/km-mi-converter.md:118 puts ADRs out of scope. The design (lines 5-6, 172) adds four and asks the spec owner to change the PRD. Only ADR-0003 (server build vs static export) is product-wide and hard to reverse. ADR-0001 (interaction model) and ADR-0004 (plain CSS, which the ADR itself says Tailwind 'can be added later in a single PR') are reversible page-level choices, so CLAUDE.md DoD 8 does not require them. ADR-0002 has some value because it records the trust-boundary policy.",
+      "fix": "Cut scope. Drop ADR-0001 and ADR-0004 and fold their rationale into a short 'Decisions' paragraph in the design doc. Keep ADR-0003 and ADR-0002 as the only ADRs, which also satisfies DoD 8. Update the header (lines 5-6) and change line 172 to say the PRD's 'no ADRs' line is superseded only for ADR-0003 (product-wide build output) and ADR-0002 (boundary policy)."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 159,
+      "category": "plan / AC traceability",
+      "summary": "The PR split does not say which AC IDs each PR closes. PR 1 ships a Playwright config with no spec.",
+      "failure": "acceptance.json holds one slug for all 12 ACs. The smoke spec in AC-10 asserts AC-1, which only exists in PR 2, so PR 1 cannot close AC-10. Line 169 hands the AC → task mapping to the plan stage, but this doc maps ACs only to test files (lines 128-130), not to PRs. Also, running `playwright test` on PR 1 with no files in `e2e/` exits non-zero ('No tests found').",
+      "fix": "Add a 'Closes' column to the split table at line 159: PR 1 closes AC-3 and AC-8 (module-level AC-5/6/7 checks are supporting); PR 2 closes AC-1, 2, 4, 5, 6, 7, 9, 10, 11, 12. State that PR 1 is not expected to run `pnpm test:e2e`. Alternatively, move `playwright.config.ts` and the `@playwright/test` devDependency into PR 2 so each PR is self-consistent and PR 1 is smaller."
+    }
+  ]
+}

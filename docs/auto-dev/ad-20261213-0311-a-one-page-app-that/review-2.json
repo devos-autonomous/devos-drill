@@ -1,0 +1,29 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "e2e/smoke.spec.ts",
+        "line": 3,
+        "category": "acceptance-test",
+        "summary": "AC-10 (and the e2e-mapped AC-1/2/4/5/6/7/9/11/12) were never executed green; verify reports e2e=skip and acceptance.json still marks them \"failing\".",
+        "failure": "AC-10 requires `pnpm test:e2e --grep @smoke` to exit 0 against the built app. Verify ran with e2e=skip (Playwright browser download blocked), so nothing in this run shows the smoke spec passing against `pnpm start`. The jsdom tests in tests/converter.test.tsx mirror the other ACs, but they do not cover AC-10's built-app/browser requirement. docs/tasks/km-mi-converter/acceptance.json still lists every e2e item with status \"failing\", which goes against Definition of Done 1–2.",
+        "fix": "Run `pnpm build && pnpm test:e2e` somewhere a Chromium binary is available (CI or a cached browser) and attach the result or trace. Update the acceptance.json statuses to passing, or repoint the non-browser ACs at the passing tests/converter.test.tsx cases."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "src/app/converter.tsx",
+        "line": 1,
+        "category": "diff-size",
+        "summary": "Diff exceeds 400 changed lines: about 793 non-doc, non-lockfile lines (1,850 including docs).",
+        "failure": "`git diff --shortstat base...HEAD -- . ':!pnpm-lock.yaml' ':!docs' ':!next-env.d.ts'` reports 22 files and 793 insertions, which is over the Definition of Done 3 limit. Nothing in the branch shows a `large-pr-approved` label.",
+        "fix": "Apply the `large-pr-approved` label to this integration PR, or split the scaffold (config, tooling) from the converter feature."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}

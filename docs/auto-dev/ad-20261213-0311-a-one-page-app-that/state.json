@@ -1,0 +1,727 @@
+{
+  "runId": "ad-20261213-0311-a-one-page-app-that",
+  "repo": "/work/runs/20261213T031113Z-7/devos-autonomous/devos-drill",
+  "branch": "feature/ad-20261213-0311-a-one-page-app-that",
+  "idea": "A one-page app that converts kilometres to miles and back, with input validation and tests",
+  "class": "feature",
+  "trust": "normal",
+  "stage": "Build",
+  "status": "running",
+  "taskIndex": 2,
+  "tasks": [
+    "Scaffold Next.js 16 App Router project (pnpm, TS strict, ESLint flat config, Vitest + RTL, Playwright) with typecheck/lint/test/build/test:e2e scripts running on a placeholder page",
+    "Pure conversion module src/lib/convert.ts: KM_PER_MILE=1.609344, kmToMiles, milesToKm, Zod parseDistance (plain decimal, non-negative, <= 1e15, fixed errors) and en-US no-grouping formatter",
+    "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+  ],
+  "reviewRound": 0,
+  "fingerprints": {},
+  "passingHistory": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "fuses": {
+    "startedAt": "2026-12-13T03:11:17.620Z",
+    "maxHours": 3,
+    "maxTurnsPerStage": 60,
+    "maxBudgetUsdPerStage": 10,
+    "maxBudgetUsdRun": 24
+  },
+  "stages": [
+    {
+      "name": "Classify",
+      "startedAt": "2026-12-13T03:11:18.058Z",
+      "endedAt": "2026-12-13T03:11:28.899Z",
+      "sessionId": "3f637a28-b623-4fd5-bb1b-5c7296112e69",
+      "verdict": "feature",
+      "costUsdEstimate": 0.27502675000000004,
+      "numTurns": 3,
+      "artifact": null
+    },
+    {
+      "name": "Research",
+      "startedAt": "2026-12-13T03:11:28.910Z",
+      "endedAt": "2026-12-13T03:16:22.360Z",
+      "sessionId": "d4d0030b-f8f6-4e9d-81fa-ddf7a2cd68d5",
+      "verdict": "cited",
+      "costUsdEstimate": 2.7699618,
+      "numTurns": 63,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/research.md"
+    },
+    {
+      "name": "Spec",
+      "startedAt": "2026-12-13T03:16:22.376Z",
+      "endedAt": "2026-12-13T03:17:54.452Z",
+      "sessionId": "81437cf1-bd71-4424-b4bc-0dbf4f3f79c8",
+      "verdict": "10 acceptance items",
+      "costUsdEstimate": 1.0139398,
+      "numTurns": 8,
+      "artifact": "docs/prd/km-mi-converter.md"
+    },
+    {
+      "name": "ScopeGate",
+      "startedAt": "2026-12-13T03:17:54.468Z",
+      "endedAt": "2026-12-13T03:18:36.744Z",
+      "sessionId": "74827d9e-5d4a-484c-8511-698ac40e48d0",
+      "verdict": "architect: CHANGES_REQUESTED, 4 finding(s), round 1",
+      "costUsdEstimate": 0.1525124,
+      "numTurns": 6,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/scopegate-1.json"
+    },
+    {
+      "name": "Spec",
+      "startedAt": "2026-12-13T03:18:36.754Z",
+      "endedAt": "2026-12-13T03:20:01.343Z",
+      "sessionId": "6ad49da4-8cbe-44d2-bdf8-bba373bc6dc2",
+      "verdict": "12 acceptance items",
+      "costUsdEstimate": 0.8119542500000001,
+      "numTurns": 8,
+      "artifact": "docs/prd/km-mi-converter.md"
+    },
+    {
+      "name": "ScopeGate",
+      "startedAt": "2026-12-13T03:20:01.358Z",
+      "endedAt": "2026-12-13T03:20:30.745Z",
+      "sessionId": "d6ee18ee-07fb-4000-a7cd-e5f43ddfeff4",
+      "verdict": "architect: APPROVE",
+      "costUsdEstimate": 0.0990993,
+      "numTurns": 4,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/scopegate-2.json"
+    },
+    {
+      "name": "Design",
+      "startedAt": "2026-12-13T03:20:30.752Z",
+      "endedAt": "2026-12-13T03:27:03.326Z",
+      "sessionId": "d6835dbf-407a-44fd-8bb0-d8a13f2541fa",
+      "verdict": "4 ADR(s)",
+      "costUsdEstimate": 2.4326478,
+      "numTurns": 19,
+      "artifact": "docs/design/km-mi-converter.md"
+    },
+    {
+      "name": "DesignGate",
+      "startedAt": "2026-12-13T03:27:03.336Z",
+      "endedAt": "2026-12-13T03:28:49.734Z",
+      "sessionId": "5d05031d-82a3-4ff2-98e1-13735831f29a",
+      "verdict": "architect: CHANGES_REQUESTED, 6 finding(s), round 1",
+      "costUsdEstimate": 0.43992950000000003,
+      "numTurns": 18,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/designgate-1.json"
+    },
+    {
+      "name": "Design",
+      "startedAt": "2026-12-13T03:28:49.745Z",
+      "endedAt": "2026-12-13T03:31:33.863Z",
+      "sessionId": "ff776e1d-d644-4755-ba61-229f1dd27c1d",
+      "verdict": "2 ADR(s)",
+      "costUsdEstimate": 1.21573735,
+      "numTurns": 31,
+      "artifact": "docs/design/km-mi-converter.md"
+    },
+    {
+      "name": "DesignGate",
+      "startedAt": "2026-12-13T03:31:33.875Z",
+      "endedAt": "2026-12-13T03:32:28.828Z",
+      "sessionId": "261b4e9a-8f59-4f42-a834-4274fbaddb74",
+      "verdict": "architect: CHANGES_REQUESTED, 2 finding(s), round 2",
+      "costUsdEstimate": 0.2946755,
+      "numTurns": 13,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/designgate-2.json"
+    },
+    {
+      "name": "Design",
+      "startedAt": "2026-12-13T03:32:28.836Z",
+      "endedAt": "2026-12-13T03:33:43.750Z",
+      "sessionId": "cfb63c4b-00d0-4880-a4da-621e53cbaaa4",
+      "verdict": "4 ADR(s)",
+      "costUsdEstimate": 0.6470655,
+      "numTurns": 16,
+      "artifact": "docs/design/km-mi-converter.md"
+    },
+    {
+      "name": "DesignGate",
+      "startedAt": "2026-12-13T03:33:43.762Z",
+      "endedAt": "2026-12-13T03:34:46.567Z",
+      "sessionId": "15911801-a661-4935-b760-a84edee2baf3",
+      "verdict": "architect: APPROVE",
+      "costUsdEstimate": 0.3100973,
+      "numTurns": 17,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/designgate-3.json"
+    },
+    {
+      "name": "Product",
+      "startedAt": "2026-12-13T03:34:46.577Z",
+      "endedAt": "2026-12-13T03:35:45.536Z",
+      "sessionId": "809a1c4f-d3cd-4430-90c3-9203d5282a3b",
+      "verdict": "7 stories, 12 AC",
+      "costUsdEstimate": 0.69333785,
+      "numTurns": 7,
+      "artifact": "docs/stories/km-mi-converter.md"
+    },
+    {
+      "name": "Contract",
+      "startedAt": "2026-12-13T03:35:45.552Z",
+      "endedAt": "2026-12-13T03:37:40.523Z",
+      "sessionId": "342ccedb-f180-4bef-be32-c25d1f2ab06b",
+      "verdict": "3 test file(s)",
+      "costUsdEstimate": 0.41187660000000004,
+      "numTurns": 19,
+      "artifact": ".devos/contract.json"
+    },
+    {
+      "name": "Plan",
+      "startedAt": "2026-12-13T03:37:40.536Z",
+      "endedAt": "2026-12-13T03:38:42.037Z",
+      "sessionId": "22b3e6e4-8f00-40fa-9967-cf84b2da6fa5",
+      "verdict": "3 task(s) in the DAG",
+      "costUsdEstimate": 0.8468602000000001,
+      "numTurns": 17,
+      "artifact": "docs/tasks/km-mi-converter/dag.json"
+    },
+    {
+      "name": "Tasks",
+      "startedAt": "2026-12-13T03:38:42.052Z",
+      "endedAt": "2026-12-13T03:51:20.088Z",
+      "sessionId": null,
+      "verdict": "3 task(s) merged",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/tasks/km-mi-converter/dag.json"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T03:51:20.099Z",
+      "endedAt": "2026-12-13T03:51:21.387Z",
+      "sessionId": null,
+      "verdict": "red test ff1f3e06 (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-1.txt"
+    },
+    {
+      "name": "Diagnose",
+      "startedAt": "2026-12-13T03:51:21.397Z",
+      "endedAt": "2026-12-13T03:52:56.743Z",
+      "sessionId": "832296b9-91f6-4201-8e40-4c4b5f342262",
+      "verdict": "diagnosed",
+      "costUsdEstimate": 1.03145775,
+      "numTurns": 12,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/diagnosis-1.md"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T03:52:56.753Z",
+      "endedAt": "2026-12-13T03:53:30.541Z",
+      "sessionId": "c81dc18b-1133-4912-b4b7-2a9ab56a43cd",
+      "verdict": "0 file(s)",
+      "costUsdEstimate": 0.1261884,
+      "numTurns": 7,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T03:53:30.557Z",
+      "endedAt": "2026-12-13T03:53:35.595Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-2.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T03:53:35.603Z",
+      "endedAt": "2026-12-13T03:54:11.940Z",
+      "sessionId": "704a87a4-e82c-4eec-a445-5d1e750c6afb",
+      "verdict": "CHANGES_REQUESTED+PASS (2 finding(s))",
+      "costUsdEstimate": 0.2212617,
+      "numTurns": 10,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-1.json"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T03:54:11.951Z",
+      "endedAt": "2026-12-13T03:54:46.213Z",
+      "sessionId": "ee4ef11b-8e23-46ae-9ad8-3067ee7f42fb",
+      "verdict": "2 file(s)",
+      "costUsdEstimate": 0.1328417,
+      "numTurns": 10,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T03:54:46.235Z",
+      "endedAt": "2026-12-13T03:54:52.019Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-3.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T03:54:52.027Z",
+      "endedAt": "2026-12-13T03:55:43.103Z",
+      "sessionId": "9ff5d45e-b078-4f49-b9e9-477832853e82",
+      "verdict": "CHANGES_REQUESTED+PASS (2 finding(s))",
+      "costUsdEstimate": 0.28266240000000004,
+      "numTurns": 14,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-2.json"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T03:55:43.114Z",
+      "endedAt": "2026-12-13T03:56:11.859Z",
+      "sessionId": "44bd02f5-0b99-4998-8b3c-8079cce78aca",
+      "verdict": "0 file(s)",
+      "costUsdEstimate": 0.11885499999999999,
+      "numTurns": 6,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T03:56:11.877Z",
+      "endedAt": "2026-12-13T03:56:17.107Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-4.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T03:56:17.116Z",
+      "endedAt": "2026-12-13T03:56:55.378Z",
+      "sessionId": "9286be4b-c46b-474b-b5ef-c6210e843c20",
+      "verdict": "CHANGES_REQUESTED+PASS (1 finding(s))",
+      "costUsdEstimate": 0.2477547,
+      "numTurns": 12,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-3.json"
+    },
+    {
+      "name": "Approach",
+      "startedAt": "2026-12-13T03:56:55.392Z",
+      "endedAt": "2026-12-13T04:02:33.137Z",
+      "sessionId": "1e50918d-6729-44da-80aa-31c0ac772e6b",
+      "verdict": "approach 1: Stop editing code: the size finding is a governance item no agent stage can close. Make the exemption verifiable in-repo (task file, PR body, CI-exact numstat) and hand the `large-pr-approved` label to the owner instead of looping Build→Review.",
+      "costUsdEstimate": 2.7583210000000005,
+      "numTurns": 25,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/approach-run-1.md"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T04:02:33.151Z",
+      "endedAt": "2026-12-13T04:04:00.723Z",
+      "sessionId": "d69e0b44-dc3d-441e-827c-8d39c93d2ebc",
+      "verdict": "2 file(s)",
+      "costUsdEstimate": 0.400339,
+      "numTurns": 14,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T04:04:00.742Z",
+      "endedAt": "2026-12-13T04:04:06.199Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-5.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T04:04:06.209Z",
+      "endedAt": "2026-12-13T04:04:56.367Z",
+      "sessionId": "53c3c430-21db-4f43-a7c1-494b49b5ae6b",
+      "verdict": "CHANGES_REQUESTED+PASS (3 finding(s))",
+      "costUsdEstimate": 0.312686,
+      "numTurns": 19,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-4.json"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T04:04:56.376Z",
+      "endedAt": "2026-12-13T04:05:42.563Z",
+      "sessionId": "30c3b203-eea7-4adc-beaf-b653a422b576",
+      "verdict": "0 file(s)",
+      "costUsdEstimate": 0.1810564,
+      "numTurns": 9,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T04:05:42.581Z",
+      "endedAt": "2026-12-13T04:05:48.097Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-6.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T04:05:48.110Z",
+      "endedAt": "2026-12-13T04:06:43.913Z",
+      "sessionId": "3328a0ef-c70f-45e9-a30c-3c62a8c98a4a",
+      "verdict": "CHANGES_REQUESTED+PASS (3 finding(s))",
+      "costUsdEstimate": 0.3167569,
+      "numTurns": 16,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-5.json"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T04:06:43.928Z",
+      "endedAt": "2026-12-13T04:07:28.198Z",
+      "sessionId": "da62438b-752d-4381-a109-1640090b77cc",
+      "verdict": "1 file(s)",
+      "costUsdEstimate": 0.1847633,
+      "numTurns": 12,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T04:07:28.214Z",
+      "endedAt": "2026-12-13T04:07:33.335Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-7.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T04:07:33.343Z",
+      "endedAt": "2026-12-13T04:08:04.881Z",
+      "sessionId": "7f972737-da62-4cd4-bf30-ecf173d5be12",
+      "verdict": "CHANGES_REQUESTED+PASS (1 finding(s))",
+      "costUsdEstimate": 0.21402960000000001,
+      "numTurns": 9,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-6.json"
+    },
+    {
+      "name": "Approach",
+      "startedAt": "2026-12-13T04:08:04.893Z",
+      "endedAt": "2026-12-13T04:11:46.578Z",
+      "sessionId": "4ae1ba46-8386-4ca4-bcb4-fe654b61f3b4",
+      "verdict": "approach 2: Stop looping on an owner-only gate: change no code; correct the one wrong instruction (label + `gh run rerun` can't work, re-runs reuse the original event payload) and give the owner one action that yields a fresh pull_request event so ci/size and the reviewer both see the label.",
+      "costUsdEstimate": 1.9647136500000002,
+      "numTurns": 26,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/approach-run-2.md"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T04:11:46.591Z",
+      "endedAt": null,
+      "sessionId": null,
+      "verdict": null,
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": null
+    }
+  ],
+  "pr": "https://github.com/devos-autonomous/devos-drill/pull/11",
+  "escalation": null,
+  "gateRound": 0,
+  "feedback": null,
+  "stateVersion": 3,
+  "dag": {
+    "path": "docs/tasks/km-mi-converter/dag.json",
+    "tasks": [
+      {
+        "id": "T-1",
+        "title": "Scaffold Next.js 16 App Router project (pnpm, TS strict, ESLint flat config, Vitest + RTL, Playwright) with typecheck/lint/test/build/test:e2e scripts running on a placeholder page",
+        "dependsOn": [],
+        "acceptance": [],
+        "paths": [
+          "package.json",
+          "pnpm-lock.yaml",
+          "tsconfig.json",
+          "next.config.ts",
+          "next-env.d.ts",
+          "eslint.config.mjs",
+          "vitest.config.ts",
+          "playwright.config.ts",
+          ".gitignore",
+          ".nvmrc",
+          "src/app/layout.tsx",
+          "src/app/page.tsx",
+          "src/app/globals.css",
+          "tests/setup.ts",
+          "README.md",
+          "docs/architecture.md",
+          "docs/runbook.md"
+        ]
+      },
+      {
+        "id": "T-2",
+        "title": "Pure conversion module src/lib/convert.ts: KM_PER_MILE=1.609344, kmToMiles, milesToKm, Zod parseDistance (plain decimal, non-negative, <= 1e15, fixed errors) and en-US no-grouping formatter",
+        "dependsOn": [
+          "T-1"
+        ],
+        "acceptance": [
+          "AC-3",
+          "AC-8"
+        ],
+        "paths": [
+          "src/lib/convert.ts",
+          "tests/convert.test.ts"
+        ]
+      },
+      {
+        "id": "T-3",
+        "title": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note",
+        "dependsOn": [
+          "T-2"
+        ],
+        "acceptance": [
+          "AC-1",
+          "AC-2",
+          "AC-4",
+          "AC-5",
+          "AC-6",
+          "AC-7",
+          "AC-9",
+          "AC-10",
+          "AC-11",
+          "AC-12"
+        ],
+        "paths": [
+          "src/app/page.tsx",
+          "src/app/converter.tsx",
+          "tests/converter.test.tsx",
+          "e2e/converter.spec.ts",
+          "e2e/smoke.spec.ts",
+          "CHANGELOG.md",
+          "docs/learning/**"
+        ]
+      }
+    ]
+  },
+  "taskRuns": {
+    "T-1": {
+      "status": "done",
+      "stage": "Review",
+      "branch": "feature/ad-20261213-0311-a-one-page-app-that--T-1",
+      "worktree": null,
+      "reviewRound": 0,
+      "fingerprints": {},
+      "passingHistory": [
+        0,
+        0,
+        0
+      ],
+      "stages": [
+        {
+          "name": "Build",
+          "startedAt": "2026-12-13T03:38:42.080Z",
+          "endedAt": "2026-12-13T03:41:25.201Z",
+          "sessionId": "e30869df-181d-4c71-9a19-3ff4af019269",
+          "verdict": "17 file(s)",
+          "costUsdEstimate": 0.7177110999999999,
+          "numTurns": 27,
+          "artifact": "Scaffold Next.js 16 App Router project (pnpm, TS strict, ESLint flat config, Vitest + RTL, Playwright) with typecheck/lint/test/build/test:e2e scripts running on a placeholder page"
+        },
+        {
+          "name": "Verify",
+          "startedAt": "2026-12-13T03:41:25.212Z",
+          "endedAt": "2026-12-13T03:41:29.758Z",
+          "sessionId": null,
+          "verdict": "green (0 AC passing); 3 later task test file(s) set aside",
+          "costUsdEstimate": null,
+          "numTurns": null,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-1/verify-1.txt"
+        },
+        {
+          "name": "Review",
+          "startedAt": "2026-12-13T03:41:29.770Z",
+          "endedAt": "2026-12-13T03:42:39.096Z",
+          "sessionId": "3152930f-bfc8-4ed6-af97-682d91c8a6d3",
+          "verdict": "CHANGES_REQUESTED+PASS (2 finding(s))",
+          "costUsdEstimate": 0.2419056,
+          "numTurns": 14,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-1/review-1.json"
+        },
+        {
+          "name": "Build",
+          "startedAt": "2026-12-13T03:42:39.108Z",
+          "endedAt": "2026-12-13T03:43:38.993Z",
+          "sessionId": "6a252f34-9de3-4b2b-a60a-4fe88f6a879f",
+          "verdict": "2 file(s)",
+          "costUsdEstimate": 0.1551442,
+          "numTurns": 11,
+          "artifact": "Scaffold Next.js 16 App Router project (pnpm, TS strict, ESLint flat config, Vitest + RTL, Playwright) with typecheck/lint/test/build/test:e2e scripts running on a placeholder page"
+        },
+        {
+          "name": "Verify",
+          "startedAt": "2026-12-13T03:43:39.005Z",
+          "endedAt": "2026-12-13T03:43:42.701Z",
+          "sessionId": null,
+          "verdict": "green (0 AC passing); 3 later task test file(s) set aside",
+          "costUsdEstimate": null,
+          "numTurns": null,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-1/verify-2.txt"
+        },
+        {
+          "name": "Review",
+          "startedAt": "2026-12-13T03:43:42.710Z",
+          "endedAt": "2026-12-13T03:44:43.788Z",
+          "sessionId": "a7f02f31-90b2-4d6d-9b81-8f6ebd5a1e19",
+          "verdict": "CHANGES_REQUESTED+PASS (1 finding(s))",
+          "costUsdEstimate": 0.2032811,
+          "numTurns": 10,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-1/review-2.json"
+        },
+        {
+          "name": "Build",
+          "startedAt": "2026-12-13T03:44:43.800Z",
+          "endedAt": "2026-12-13T03:45:22.896Z",
+          "sessionId": "40c753cb-34f2-4995-9182-ffac057be90c",
+          "verdict": "1 file(s)",
+          "costUsdEstimate": 0.1286983,
+          "numTurns": 11,
+          "artifact": "Scaffold Next.js 16 App Router project (pnpm, TS strict, ESLint flat config, Vitest + RTL, Playwright) with typecheck/lint/test/build/test:e2e scripts running on a placeholder page"
+        },
+        {
+          "name": "Verify",
+          "startedAt": "2026-12-13T03:45:22.905Z",
+          "endedAt": "2026-12-13T03:45:26.589Z",
+          "sessionId": null,
+          "verdict": "green (0 AC passing); 3 later task test file(s) set aside",
+          "costUsdEstimate": null,
+          "numTurns": null,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-1/verify-3.txt"
+        },
+        {
+          "name": "Review",
+          "startedAt": "2026-12-13T03:45:26.601Z",
+          "endedAt": "2026-12-13T03:46:12.868Z",
+          "sessionId": "a143d6f3-1dd9-4c1b-a366-ee30de81afd3",
+          "verdict": "APPROVE+PASS (0 finding(s))",
+          "costUsdEstimate": 0.1711319,
+          "numTurns": 8,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-1/review-3.json"
+        }
+      ],
+      "reruns": 0,
+      "reason": null,
+      "base": "0937405bb03606464d50a6d3d971033026731e12",
+      "approaches": []
+    },
+    "T-2": {
+      "status": "done",
+      "stage": "Review",
+      "branch": "feature/ad-20261213-0311-a-one-page-app-that--T-2",
+      "worktree": null,
+      "reviewRound": 0,
+      "fingerprints": {},
+      "passingHistory": [
+        2
+      ],
+      "stages": [
+        {
+          "name": "Build",
+          "startedAt": "2026-12-13T03:46:14.600Z",
+          "endedAt": "2026-12-13T03:48:05.966Z",
+          "sessionId": "b1107697-f15d-4c3d-a67c-d3efbcf362c2",
+          "verdict": "4 file(s)",
+          "costUsdEstimate": 0.31993170000000004,
+          "numTurns": 16,
+          "artifact": "Pure conversion module src/lib/convert.ts: KM_PER_MILE=1.609344, kmToMiles, milesToKm, Zod parseDistance (plain decimal, non-negative, <= 1e15, fixed errors) and en-US no-grouping formatter"
+        },
+        {
+          "name": "Verify",
+          "startedAt": "2026-12-13T03:48:05.978Z",
+          "endedAt": "2026-12-13T03:48:10.025Z",
+          "sessionId": null,
+          "verdict": "green (2 AC passing); 2 later task test file(s) set aside",
+          "costUsdEstimate": null,
+          "numTurns": null,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-2/verify-1.txt"
+        },
+        {
+          "name": "Review",
+          "startedAt": "2026-12-13T03:48:10.037Z",
+          "endedAt": "2026-12-13T03:48:36.661Z",
+          "sessionId": "eb6c05f8-6b2b-475e-87ad-8a42a252a7aa",
+          "verdict": "APPROVE+PASS (1 finding(s))",
+          "costUsdEstimate": 0.1347702,
+          "numTurns": 10,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-2/review-1.json"
+        }
+      ],
+      "reruns": 0,
+      "reason": null,
+      "base": "f33b6f29d214f5d8e334f1f8f6fdd29b64281040",
+      "approaches": []
+    },
+    "T-3": {
+      "status": "done",
+      "stage": "Review",
+      "branch": "feature/ad-20261213-0311-a-one-page-app-that--T-3",
+      "worktree": null,
+      "reviewRound": 0,
+      "fingerprints": {},
+      "passingHistory": [
+        2
+      ],
+      "stages": [
+        {
+          "name": "Build",
+          "startedAt": "2026-12-13T03:48:38.385Z",
+          "endedAt": "2026-12-13T03:50:51.486Z",
+          "sessionId": "a958462d-0b4a-4821-bf77-c9711c9b1e6e",
+          "verdict": "6 file(s)",
+          "costUsdEstimate": 0.5904961999999999,
+          "numTurns": 24,
+          "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+        },
+        {
+          "name": "Verify",
+          "startedAt": "2026-12-13T03:50:51.499Z",
+          "endedAt": "2026-12-13T03:50:56.036Z",
+          "sessionId": null,
+          "verdict": "green (2 AC passing)",
+          "costUsdEstimate": null,
+          "numTurns": null,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-3/verify-1.txt"
+        },
+        {
+          "name": "Review",
+          "startedAt": "2026-12-13T03:50:56.048Z",
+          "endedAt": "2026-12-13T03:51:17.911Z",
+          "sessionId": "6fb06408-e887-4dab-be2c-d3e64124c4da",
+          "verdict": "APPROVE+PASS (0 finding(s))",
+          "costUsdEstimate": 0.1349255,
+          "numTurns": 7,
+          "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/tasks/T-3/review-1.json"
+        }
+      ],
+      "reruns": 0,
+      "reason": null,
+      "base": "14f81b3435f80b90a3477df1d98efc80023a1b3d",
+      "approaches": []
+    }
+  },
+  "approaches": {
+    "run": [
+      {
+        "n": 1,
+        "trigger": "review round 3 still CHANGES_REQUESTED",
+        "resume": "Build",
+        "strategy": "Stop editing code: the size finding is a governance item no agent stage can close. Make the exemption verifiable in-repo (task file, PR body, CI-exact numstat) and hand the `large-pr-approved` label to the owner instead of looping Build→Review.",
+        "openQuestion": "If this is still CHANGES_REQUESTED, Caleb must choose one: (a) label PR #11 `large-pr-approved`, re-run `ci / size`, and have the orchestrator pass `gh pr view --json labels` to the Review stage; or (b) change the rule for orchestrator integration PRs (e.g. the pending `ci/size-on-integration-flow` "
+      },
+      {
+        "n": 2,
+        "trigger": "review round 3 still CHANGES_REQUESTED",
+        "resume": "Build",
+        "strategy": "Stop looping on an owner-only gate: change no code; correct the one wrong instruction (label + `gh run rerun` can't work, re-runs reuse the original event payload) and give the owner one action that yields a fresh pull_request event so ci/size and the reviewer both see the label.",
+        "openQuestion": "Caleb must pick how integration PRs opened by the orchestrator satisfy DoD 3, because an agent can neither label nor split them: (a) keep the 400-line rule and make `large-pr-approved` a standing owner step for every run (label PR #11, then push/`labeled` trigger so ci/size sees it, and give the Rev"
+      }
+    ]
+  }
+}

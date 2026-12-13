@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVE",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "file": "docs/tasks/km-mi-converter/acceptance.json",
+      "line": 40,
+      "category": "testability/edge-case",
+      "summary": "Partial-typing inputs \".\" and \"-\" (and \"-.\") have no specified outcome.",
+      "failure": "A visitor typing \".5\" or \"-5\" passes through \".\" or \"-\" first. A permissive regex such as /^-?\\d*\\.?\\d*$/ accepts them and Number(\".\") is NaN, so the page could show NaN or behave in a way no AC covers.",
+      "fix": "Add \".\" and \"-\" to the AC-5 input list in acceptance.json (line 40) and docs/prd/km-mi-converter.md (line 57) so they show the non-numeric error. Optionally add \"-0\" to AC-6 if negative zero should count as negative."
+    },
+    {
+      "severity": "MEDIUM",
+      "file": "docs/prd/km-mi-converter.md",
+      "line": 84,
+      "category": "testability",
+      "summary": "AC-10 uses `pnpm test -- --coverage`, which differs from the CLAUDE.md verify command (`pnpm test`) and depends on how the pnpm version passes args after `--`.",
+      "failure": "Depending on the pnpm version, the extra `--` can reach Vitest as a literal argument, and Vitest may not receive `--coverage`. AC-10 could then fail or pass for reasons unrelated to the feature.",
+      "fix": "In AC-10 (PRD line 84 and acceptance.json line 80), require a dedicated `test:coverage` script or use `pnpm test --coverage`. Or drop the coverage flag and match the CLAUDE.md verify line."
+    }
+  ]
+}

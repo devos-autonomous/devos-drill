@@ -12,4 +12,9 @@ rename Unreleased to [X.Y.Z] - YYYY-MM-DD and add a compare link below. -->
 
 ## [Unreleased]
 
+### Added
+- Placeholder home page for the km ↔ mi converter, served at `/`, on a Next.js 16 app.
+- Kilometre ⇄ mile converter at `/`: type in either field to see the other update live, with a
+  spoken result line and clear errors for non-numbers, negative distances and values above 10^15.
+
 [unreleased]: https://github.com/<owner>/<repo>/commits/main

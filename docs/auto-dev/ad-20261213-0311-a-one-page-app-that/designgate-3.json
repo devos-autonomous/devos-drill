@@ -1,0 +1,14 @@
+{
+  "verdict": "APPROVE",
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "file": "docs/design/km-mi-converter.md",
+      "line": 208,
+      "category": "contradiction with spec (non-blocking)",
+      "summary": "The PRD constraint says '.nvmrc pinned to ≥ 22.12' (docs/prd/km-mi-converter.md:103). The design deliberately keeps .nvmrc at `22` and enforces the 22.12 minimum through `engines` and `engine-strict` (design line 169). It explains this at line 169, but the 'Required changes' PRD row at line 208 lists only the ADR exception.",
+      "failure": "A reader checking the PRD constraints against the design sees `.nvmrc` = `22` and may 'fix' it back to `22.12`. That would freeze CI on Node 22.12.0, an unpatched release (designgate-1 finding 1).",
+      "fix": "In the line-208 row, add: 'The PRD Constraints line \".nvmrc pinned to ≥ 22.12\" is met by `.nvmrc` = `22` (resolves to the latest 22.x) plus `engines.node \">=22.12\"` with `engine-strict=true`; .nvmrc is intentionally not pinned to 22.12.' Do not change anything else."
+    }
+  ]
+}
