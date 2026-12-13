@@ -1,0 +1,70 @@
+{
+  "task": "docs/prd/km-mi-converter.md",
+  "tests": [
+    "tests/convert.test.ts",
+    "e2e/converter.spec.ts",
+    "e2e/smoke.spec.ts"
+  ],
+  "items": [
+    {
+      "id": "AC-1",
+      "test": "e2e/converter.spec.ts > AC-1 km → mi",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-2",
+      "test": "e2e/converter.spec.ts > AC-2 mi → km",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-3",
+      "test": "tests/convert.test.ts > convert (pure module) > AC-3 exact factor and round-trip",
+      "failingOutput": "Error: Cannot find module '../src/lib/convert' imported from tests/convert.test.ts"
+    },
+    {
+      "id": "AC-4",
+      "test": "e2e/converter.spec.ts > AC-4 empty input clears, no error",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-5",
+      "test": "e2e/converter.spec.ts > AC-5 non-numeric input is rejected",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-6",
+      "test": "e2e/converter.spec.ts > AC-6 negative distance is rejected",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-7",
+      "test": "e2e/converter.spec.ts > AC-7 overflow is rejected at a fixed boundary",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-8",
+      "test": "tests/convert.test.ts > convert (pure module) > AC-8 accepted decimal forms",
+      "failingOutput": "Error: Cannot find module '../src/lib/convert' imported from tests/convert.test.ts"
+    },
+    {
+      "id": "AC-9",
+      "test": "e2e/converter.spec.ts > AC-9 accessible inputs",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-10",
+      "test": "e2e/smoke.spec.ts > AC-10 @smoke converter loads, converts km → mi and rejects invalid input",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-11",
+      "test": "e2e/converter.spec.ts > AC-11 locale-independent, re-parseable output > AC-11 derived value is locale-independent and re-parseable",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    },
+    {
+      "id": "AC-12",
+      "test": "e2e/converter.spec.ts > AC-12 switching fields clears the other field's error",
+      "failingOutput": "Error: browserType.launch: Executable doesn't exist at /home/node/.cache/ms-playwright/chromium_headless_shell-1259/... (browser download blocked: ENOTFOUND cdn.playwright.dev; app/playwright.config not built yet)"
+    }
+  ]
+}
