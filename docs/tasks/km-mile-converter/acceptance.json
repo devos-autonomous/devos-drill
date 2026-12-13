@@ -1,0 +1,149 @@
+{
+  "slug": "km-mile-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the app is running",
+      "when": "a visitor opens /",
+      "then": "a level-1 heading and two empty text fields labelled \"Kilometres\" and \"Miles\" (role textbox, inputmode=\"decimal\") render, and no error alert is shown",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-1: renders an h1 and two empty decimal textboxes \"Kilometres\" and \"Miles\" with no error"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the pure functions in src/lib/convert.ts",
+      "when": "milesToKm(1), kmToMiles(1) and milesToKm(kmToMiles(x)) for x in {0, 5, 26.2, 1e6} are called",
+      "then": "milesToKm(1) === 1.609344 exactly, kmToMiles(1) ≈ 0.621371192237334 within 1e-9, each round-trip ≈ x within 1e-9, and 1.609344 is the only conversion constant in src/ (no 0.621371 literal)",
+      "test": {
+        "path": "tests/lib/convert.test.ts",
+        "name": "AC-2: milesToKm(1) is exactly 1.609344, kmToMiles(1) ≈ 0.621371192237334, round-trips hold and 1.609344 is the only constant in src/"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "the page is open",
+      "when": "\"5\" is typed into Kilometres, then \"0\"",
+      "then": "Miles shows \"3.107\", then \"0\"",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-3: typing \"5\" into Kilometres shows 3.107 in Miles, then \"0\" shows 0"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "the page is open",
+      "when": "\"26.2\" is typed into Miles, then \"10\"",
+      "then": "Kilometres shows \"42.165\" (42.1648128 rounded halfExpand to 3 fraction digits), then \"16.093\"",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-4: typing \"26.2\" into Miles shows 42.165 in Kilometres, then \"10\" shows 16.093"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "the page is open",
+      "when": "\"1.609344\", \"100000\" and \"0.5\" are typed in turn into Kilometres",
+      "then": "Miles shows \"1\" (not \"1.000\"), \"62137.119\" and \"0.311\" respectively (halfExpand, at most 3 fraction digits, no trailing zeros, no grouping separators)",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-5: Miles drops trailing zeros and grouping: 1.609344 → 1, 100000 → 62137.119, 0.5 → 0.311"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "a field holds a valid value and the other shows its conversion",
+      "when": "the field is cleared or set to whitespace only",
+      "then": "the other field is cleared, no error alert is shown, and neither field has aria-invalid=\"true\"",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-6: clearing a field or leaving only whitespace clears the other field with no error"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "the page is open",
+      "when": "\"abc\", \"1e3\", \"1.2.3\" or \"--1\" is typed into either field",
+      "then": "that field has aria-invalid=\"true\" and aria-describedby pointing to an element with role=\"alert\" whose text is \"Enter a number, for example 12.5\", and the other field is cleared",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-7: \"abc\", \"1e3\", \"1.2.3\", \"--1\" mark the field invalid, describe it with the alert and clear the other field"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "the page is open",
+      "when": "\"-3\" is typed into either field",
+      "then": "the alert reads \"Enter 0 or a positive number\", the field has aria-invalid=\"true\", and the other field is cleared",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-8: \"-3\" shows \"Enter 0 or a positive number\", marks the field invalid and clears the other field"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "the page is open",
+      "when": "\"1000000000001\" is typed into either field, then \"1000000000000\"",
+      "then": "first the alert reads \"Enter a number no larger than 1,000,000,000,000\" and the other field is cleared; then no alert is shown and the other field shows the converted value",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-9: 1000000000001 is rejected with the upper-limit alert; 1000000000000 is accepted and converted"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "the page is open",
+      "when": "\"1,5\" is typed into Kilometres, then \"1,000.5\", then \"1,0,0\"",
+      "then": "Miles shows \"0.932\" for \"1,5\" (a single comma with no dot is a decimal separator); \"1,000.5\" and \"1,0,0\" each show the alert \"Enter a number, for example 12.5\"",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-10: \"1,5\" in Kilometres shows 0.932; \"1,000.5\" and \"1,0,0\" show the not-a-number alert"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-11",
+      "given": "a field shows the \"Enter a number, for example 12.5\" alert",
+      "when": "its text is replaced with \"5\"",
+      "then": "the alert is removed, the field no longer has aria-invalid=\"true\", and the other field shows the converted value",
+      "test": {
+        "path": "tests/components/Converter.test.tsx",
+        "name": "AC-11: correcting an invalid value to \"5\" removes the alert and aria-invalid and fills the other field"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-12",
+      "given": "the page is open in a real browser (authorization slot: not applicable, the app holds no user data)",
+      "when": "a value is typed and converted",
+      "then": "no network request other than the document and its static assets is made, no cookie or localStorage/sessionStorage entry is written, and src/ contains no 'use server' module and no src/app/api/ route",
+      "test": {
+        "path": "e2e/smoke.spec.ts",
+        "name": "AC-12: @smoke converting makes no fetch/XHR or cross-origin request and writes no cookie or storage"
+      },
+      "status": "failing"
+    },
+    {
+      "id": "AC-13",
+      "given": "a clean checkout on Node 22 with pnpm",
+      "when": "pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test -- --coverage && pnpm build runs, and then pnpm test:e2e -- --grep @smoke",
+      "then": "every command exits 0, and at least one test tagged @smoke opens /, types \"5\" into Kilometres and asserts Miles shows \"3.107\"",
+      "test": {
+        "path": "e2e/smoke.spec.ts",
+        "name": "AC-13: @smoke typing 5 into Kilometres shows 3.107 in Miles"
+      },
+      "status": "failing"
+    }
+  ]
+}

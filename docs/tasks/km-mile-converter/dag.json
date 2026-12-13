@@ -1,0 +1,41 @@
+{
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "Bootstrap Next.js 16 app skeleton (pnpm scripts, TS strict, ESLint, Vitest, Playwright, root layout) plus pure conversion module src/lib/convert.ts and Zod parseDistance schema",
+      "dependsOn": [],
+      "acceptance": ["AC-2"],
+      "paths": [
+        "package.json",
+        "pnpm-lock.yaml",
+        ".gitignore",
+        ".npmrc",
+        "tsconfig.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "eslint.config.mjs",
+        "vitest.config.ts",
+        "vitest.setup.ts",
+        "playwright.config.ts",
+        "src/lib/**",
+        "src/app/layout.tsx",
+        "src/app/page.tsx",
+        "README.md"
+      ]
+    },
+    {
+      "id": "T-2",
+      "title": "Ship converter page at /: linked km/mile inputs with live conversion, rounded display, accessible per-field validation errors, decimal-comma support, no network/storage; tests, changelog, learn note",
+      "dependsOn": ["T-1"],
+      "acceptance": ["AC-1", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7", "AC-8", "AC-9", "AC-10", "AC-11", "AC-12", "AC-13"],
+      "paths": [
+        "src/app/page.tsx",
+        "src/app/globals.css",
+        "src/components/**",
+        "CHANGELOG.md",
+        "docs/learning/**",
+        "docs/architecture.md"
+      ]
+    }
+  ]
+}

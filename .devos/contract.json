@@ -1,0 +1,76 @@
+{
+  "task": "docs/prd/km-mile-converter.md",
+  "tests": [
+    "tests/lib/convert.test.ts",
+    "tests/components/Converter.test.tsx",
+    "tests/repo.test.ts",
+    "e2e/smoke.spec.ts"
+  ],
+  "items": [
+    {
+      "id": "AC-1",
+      "test": "tests/components/Converter.test.tsx > AC-1: renders an h1 and two empty decimal textboxes \"Kilometres\" and \"Miles\" with no error",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-2",
+      "test": "tests/lib/convert.test.ts > AC-2: milesToKm(1) is exactly 1.609344, kmToMiles(1) ≈ 0.621371192237334, round-trips hold and 1.609344 is the only constant in src/",
+      "failingOutput": "Error: Cannot find module '/src/lib/convert' imported from tests/lib/convert.test.ts"
+    },
+    {
+      "id": "AC-3",
+      "test": "tests/components/Converter.test.tsx > AC-3: typing \"5\" into Kilometres shows 3.107 in Miles, then \"0\" shows 0",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-4",
+      "test": "tests/components/Converter.test.tsx > AC-4: typing \"26.2\" into Miles shows 42.165 in Kilometres, then \"10\" shows 16.093",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-5",
+      "test": "tests/components/Converter.test.tsx > AC-5: Miles drops trailing zeros and grouping: 1.609344 → 1, 100000 → 62137.119, 0.5 → 0.311",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-6",
+      "test": "tests/components/Converter.test.tsx > AC-6: clearing a field or leaving only whitespace clears the other field with no error",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-7",
+      "test": "tests/components/Converter.test.tsx > AC-7: \"abc\", \"1e3\", \"1.2.3\", \"--1\" mark the field invalid, describe it with the alert and clear the other field",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-8",
+      "test": "tests/components/Converter.test.tsx > AC-8: \"-3\" shows \"Enter 0 or a positive number\", marks the field invalid and clears the other field",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-9",
+      "test": "tests/components/Converter.test.tsx > AC-9: 1000000000001 is rejected with the upper-limit alert; 1000000000000 is accepted and converted",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-10",
+      "test": "tests/components/Converter.test.tsx > AC-10: \"1,5\" in Kilometres shows 0.932; \"1,000.5\" and \"1,0,0\" show the not-a-number alert",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-11",
+      "test": "tests/components/Converter.test.tsx > AC-11: correcting an invalid value to \"5\" removes the alert and aria-invalid and fills the other field",
+      "failingOutput": "Error: Cannot find module '/src/app/page' imported from tests/components/Converter.test.tsx"
+    },
+    {
+      "id": "AC-12",
+      "test": "e2e/smoke.spec.ts > AC-12: @smoke converting makes no fetch/XHR or cross-origin request and writes no cookie or storage",
+      "failingOutput": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/"
+    },
+    {
+      "id": "AC-13",
+      "test": "e2e/smoke.spec.ts > AC-13: @smoke typing 5 into Kilometres shows 3.107 in Miles",
+      "failingOutput": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/"
+    }
+  ]
+}
