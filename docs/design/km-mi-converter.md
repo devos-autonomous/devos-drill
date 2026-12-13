@@ -2,8 +2,9 @@
 
 Date: 2026-12-13 · PRD: `docs/prd/km-mi-converter.md` · Acceptance: `docs/tasks/km-mi-converter/acceptance.json`
 Research: `docs/auto-dev/ad-20261213-0311-a-one-page-app-that/research.md`
-ADRs: `0001` (two linked fields, single-source state) · `0002` (raw-string Zod validation, fixed number
-policy) · `0003` (default server build, not static export) · `0004` (plain CSS, no Tailwind)
+ADRs: `0002` (raw-string Zod validation, fixed number policy) · `0003` (default server build, not static
+export). The interaction model and the styling choice are recorded in the Decisions paragraph under
+Components, not as ADRs (both are reversible in one PR).
 
 The repository has no application code yet (no `package.json`, `src/`, lockfile or `.gitignore`), so this
 design covers two things: the toolchain bootstrap that makes the four CI verify commands exist, and the
@@ -35,7 +36,7 @@ Non-functional:
   for every number written into a field or the status text; tests pin strings or use `toBeCloseTo`.
 - Stack constraints (CLAUDE.md + PRD): Next.js 16 App Router, React 19, TypeScript 5.x strict (no `any`),
   pnpm only, ESLint 9 flat config, Vitest + RTL + jest-dom (`/vitest` entry), Playwright project `chromium`,
-  `BASE_URL` honoured, `.nvmrc` ≥ 22.12.
+  `BASE_URL` honoured, Node ≥ 22.12 (`.nvmrc` stays `22`; floor via `engines`).
 - Security/privacy: no user data leaves the page, no network calls, no env vars, no PII anywhere (synthetic
   test values only). The PRD template's authorization AC is N/A: there is no route handler, server action,
   query or identity to authorize.
@@ -100,7 +101,7 @@ because there is one instance per page:
 
 ## Data model
 
-Nothing is persisted. In-memory component state is two values (ADR-0001):
+Nothing is persisted. In-memory component state is two values (see Decisions under Components):
 
 ```ts
 source: Unit        // the field the visitor last edited; starts 'km'
@@ -113,8 +114,10 @@ convert(parsed.value, source) : null`; the source field shows `raw`, the other f
 `` `${formatDistance(parsed.value)} ${source} = ${formatDistance(result)} ${other}` `` when `ok`, else `''`;
 the error (message + `aria-invalid` + `aria-describedby`) is rendered only on the source field and only
 when `parsed.kind === 'error'`. Editing a field does `setSource(unit); setRaw(event.target.value)` — so when
-the visitor appends a digit to the derived field, its formatted text (re-parseable by construction, AC-11)
-becomes the new `raw` and the roles swap, which also clears the previous source's error (AC-12).
+the visitor appends a digit to the derived field, its formatted text (format re-parseable, AC-11: digits
+and at most one `.`, so it always passes `DECIMAL_RE`) becomes the new `raw` and the roles swap, which
+also clears the previous source's error (AC-12). Re-parseable means the *format* is accepted; the two
+cases where the derived value then fails or surprises on the range checks are listed in Failure modes.
 
 ## Components
 
@@ -122,7 +125,7 @@ becomes the new `raw` and the roles swap, which also clears the previous source'
 src/app/layout.tsx          root layout: <html lang="en">, metadata title, imports globals.css
 src/app/page.tsx            server component: <h1>, renders <Converter />
 src/app/converter.tsx       'use client' component described above (state, markup, no math)
-src/app/globals.css         single-column layout, focus ring, error colour (ADR-0004: plain CSS)
+src/app/globals.css         single-column layout, focus ring, error colour (plain CSS, see Decisions)
 src/lib/convert.ts          constants, conversion, Zod schema, parseDistance, formatDistance
 tests/setup.ts              import '@testing-library/jest-dom/vitest'
 tests/lib/convert.test.ts   AC-3, AC-8 + every ERROR_MESSAGES rejection (AC-5/6/7 at the module level)
@@ -130,21 +133,35 @@ tests/app/converter.test.tsx AC-1, AC-2, AC-4, AC-5, AC-6, AC-7, AC-9, AC-11, AC
 e2e/converter.spec.ts       @smoke: load /, AC-1, one AC-5 case (AC-10)
 ```
 
+### Decisions recorded here (no ADR: reversible in one PR)
+
+- **Two linked fields with single-source state** (`{ source, raw }`, everything else derived) rather than
+  a value field + direction toggle or a form with a Convert button. "And back" is then literal (type in
+  either field), only the source can carry an error (ARIA21), and AC-11/AC-12 fall out of the state
+  shape with no synchronisation effects. Cost: a lone `-` or `.` shows the format error for a keystroke.
+  Revisit if a third unit arrives (a unit picker per field beats N linked fields) or the error flash is
+  reported as friction.
+- **Plain global stylesheet, no Tailwind** (`--no-tailwind` at scaffold time). One page with two fields
+  needs ~30 lines of CSS; Tailwind v4 wiring is unresearched and would push the scaffold PR toward the
+  400-line cap. A later design brief that picks a token system migrates this one page in a single PR.
+  Confirmation: `package.json` lists no `tailwindcss`; `src/app/globals.css` is the only stylesheet.
+
 Toolchain (bootstrap; versions are whatever `pnpm add` resolves today, then verified against
 `node_modules` types — research could not confirm exact versions):
 
 | File | Content that matters |
 |---|---|
-| `package.json` | scripts `dev: next dev`, `build: next build`, `start: next start`, `typecheck: tsc --noEmit`, `lint: eslint .`, `test: vitest run` (so `pnpm test -- --coverage` → `vitest run --coverage`), `test:e2e: playwright test`; `packageManager: pnpm@<version>` |
+| `package.json` | scripts `dev: next dev`, `build: next build`, `start: next start`, `typecheck: tsc --noEmit`, `lint: eslint .`, `test: vitest run` (intended: `pnpm test -- --coverage` → `vitest run --coverage`), `test:e2e: playwright test` (PR 2); `packageManager: pnpm@<version>`; `"engines": { "node": ">=22.12" }` (the Vitest 5 floor), plus `engine-strict=true` in a one-line `.npmrc` so pnpm fails the install on an older Node instead of only warning |
+| coverage confirmation (PR 1) | After `pnpm test -- --coverage`, the implementer confirms that `coverage/` exists **and** the v8 coverage table is in the output, and pastes that table into the PR. A silently dropped flag exits 0, so exit status is not evidence. If pnpm forwards `-- --coverage` so that Vitest treats it as a filter or ignores it, fix the *script side* (not `ci.yml`): set `coverage.enabled: true` in `vitest.config.mts` so coverage runs regardless of forwarding, and if a stray `--` still acts as a filter, make `test` a small `scripts/test.mjs` that strips a leading `--` and execs `vitest run` with the rest |
 | deps | `next@16`, `react@19`, `react-dom@19`, `zod@4` |
-| devDeps | `typescript@5`, `@types/{node,react,react-dom}`, `eslint@9`, `eslint-config-next@16`, `vitest`, `@vitest/coverage-v8` (declared, or Vitest prompts and CI hangs), `@vitejs/plugin-react`, `jsdom`, `vite-tsconfig-paths`, `@testing-library/{react,dom,jest-dom,user-event}` (jest-dom direct so `/vitest` resolves), `@playwright/test` |
+| devDeps | PR 1: `typescript@5`, `@types/{node,react,react-dom}`, `eslint@9`, `eslint-config-next@16`, `vitest`, `@vitest/coverage-v8` (declared, or Vitest prompts and CI hangs), `@vitejs/plugin-react`, `jsdom`, `vite-tsconfig-paths`, `@testing-library/{react,dom,jest-dom,user-event}` (jest-dom direct so `/vitest` resolves). PR 2: `@playwright/test` |
 | `tsconfig.json` | `strict`, `noUncheckedIndexedAccess`, `paths { "@/*": ["./src/*"] }`, includes `src`, `tests`, `e2e` |
 | `next.config.ts` | empty config (default server output, ADR-0003) |
 | `eslint.config.mjs` | `defineConfig` + `nextVitals` + `nextTs`; `globalIgnores(['.next/**', 'coverage/**', 'test-results/**', 'playwright-report/**', 'next-env.d.ts'])` |
 | `vitest.config.mts` | React plugin, `tsconfigPaths()`, `environment: 'jsdom'`, `setupFiles: ['tests/setup.ts']`, `include: ['tests/**/*.test.{ts,tsx}']` (keeps Playwright specs out), `coverage.include: ['src/**']`, no thresholds |
-| `playwright.config.ts` | `projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }]`, `use.baseURL = process.env.BASE_URL ?? 'http://localhost:3000'`, `webServer` only when `BASE_URL` is unset: `{ command: 'pnpm start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI }` (a prior `pnpm build` is assumed, matching the AC-10 order); `testDir: 'e2e'` |
+| `playwright.config.ts` (PR 2) | `projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }]`, `use.baseURL = process.env.BASE_URL ?? 'http://localhost:3000'`, `webServer` only when `BASE_URL` is unset: `{ command: 'pnpm start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI }` (a prior `pnpm build` is assumed, matching the AC-10 order); `testDir: 'e2e'` |
 | `.gitignore` | `node_modules/`, `.next/`, `out/`, `coverage/`, `test-results/`, `playwright-report/`, `next-env.d.ts`, `*.tsbuildinfo`, `.env*.local` |
-| `.nvmrc` | `22.12` (Vitest 5 needs ≥ 22.12.0; `22` alone is not a guarantee locally) |
+| `.nvmrc` | stays `22` (already in the repo; CI's `node-version-file` resolves to the latest 22.x, which carries the current security patches). The Vitest 5 floor of 22.12.0 is enforced by `engines` in `package.json`, not by pinning `.nvmrc` to a December 2024 patch release. If an exact pin is ever wanted, pin the current 22.x patch at that time and name it in the PR |
 
 Scaffolding method: run `pnpm create next-app@latest . --ts --app --src-dir --eslint --no-tailwind
 --use-pnpm --yes`, then delete the generated `AGENTS.md`, `public/*.svg`, demo page content and any
@@ -154,26 +171,36 @@ same.
 
 Recommended PR split (CI `size` job caps a PR at 400 changed lines; Markdown counts):
 
-| PR / task | Contains | Est. lines | Changelog |
-|---|---|---|---|
-| 1 `chore/001-scaffold` | toolchain files above, placeholder `page.tsx`/`layout.tsx`, `src/lib/convert.ts` + `tests/lib/convert.test.ts` (gives typecheck/lint/test/coverage something real; avoids Vitest's "no test files" exit 1) | ~340 | `skip-changelog` (nothing user-visible yet) |
-| 2 `feature/002-converter` | `converter.tsx`, final `page.tsx`, `globals.css`, component + e2e tests, CHANGELOG, learning note, README/architecture updates | ~380 | `Added` entry |
+| PR / task | Contains | Closes | Est. lines | Changelog |
+|---|---|---|---|---|
+| 1 `chore/001-scaffold` | toolchain files above except Playwright (no `playwright.config.ts`, no `@playwright/test`, no `test:e2e` script, no `e2e/`), placeholder `page.tsx`/`layout.tsx`, `src/lib/convert.ts` + `tests/lib/convert.test.ts` (gives typecheck/lint/test/coverage something real; avoids Vitest's "no test files" exit 1) | AC-3, AC-8 (module-level AC-5/6/7 checks are supporting, closed in PR 2) | ~310 | `skip-changelog` (nothing user-visible yet) |
+| 2 `feature/002-converter` | `converter.tsx`, final `page.tsx`, `globals.css`, component tests, `playwright.config.ts` + `@playwright/test` + `test:e2e` script + `e2e/converter.spec.ts`, CHANGELOG, learning note, README/architecture updates | AC-1, 2, 4, 5, 6, 7, 9, 10, 11, 12 | ~400 | `Added` entry |
 
-If PR 2 lands above 400 after writing, label it `large-pr-approved` rather than split tests from the
-component they assert.
+PR 1 is not expected to run `pnpm test:e2e` (the script does not exist yet); its evidence is the four
+verify commands plus the coverage table. Moving Playwright into PR 2 keeps each PR self-consistent (no
+config without a spec). If PR 2 lands above 400 after writing, label it `large-pr-approved` rather than
+split tests from the component they assert.
+
+**AC-10 evidence.** No CI job on a pull request runs the e2e half of AC-10 (the `verify` job runs the four
+commands; the only Playwright job is the `DEVOS_E2E_PREVIEW`-gated preview job, off until M4). AC-10 is
+therefore closed in PR 2 by a local run of
+`pnpm install --frozen-lockfile && pnpm exec playwright install chromium && pnpm build && pnpm test:e2e --grep @smoke`,
+and the terminal output (or the Playwright trace from `--trace on`) is attached to the PR, which also
+satisfies CLAUDE.md DoD 5 for the UI change. CI coverage of e2e is a known gap deferred to M4 (preview
+deploys), not "no change needed"; the `verify` job stays as it is.
 
 ### Required changes outside `docs/design/` and `docs/decisions/` (not made here)
 
 | What | Where | Who / stage |
 |---|---|---|
 | Create the task files for the split above (`docs/tasks/001-scaffold.md`, `docs/tasks/002-converter.md`) with the AC → test mapping from this doc | `docs/tasks/` | plan stage |
-| Pin Node: `22` → `22.12` | `.nvmrc` | implementer, PR 1 |
+| Keep `.nvmrc` at `22`; add `"engines": { "node": ">=22.12" }` and `.npmrc` with `engine-strict=true` | `package.json`, `.npmrc` | implementer, PR 1 |
 | All toolchain and source files listed in Components | repo root, `src/`, `tests/`, `e2e/` | implementer + test-engineer, PRs 1–2 |
-| Remove "ADRs (no hard-to-reverse decision)" from the PRD's Out-of-scope list: this stage wrote four ADRs because each choice had a live alternative | `docs/prd/km-mi-converter.md` | spec owner / orchestrator |
+| The PRD's Out-of-scope line "ADRs (no hard-to-reverse decision)" is superseded only for ADR-0003 (build output is product-wide and shapes hosting) and ADR-0002 (the boundary validation policy, DoD 8); the other two choices were folded into this doc's Decisions paragraph instead. Note the exception in the PRD's open questions or leave the line as is | `docs/prd/km-mi-converter.md` | spec owner (optional, not blocking) |
 | Add an `## Overview`/`## Contracts` section for this feature (components, trust boundary = the input field, no persisted data) | `docs/architecture.md` | implementer, PR 2 (DoD 10) |
-| Replace the two-line stub with install/dev/verify/e2e commands, including "run `pnpm build` before `pnpm test:e2e`" and that `BASE_URL` is a test-time variable only (no `.env.example`/runbook entry: the app reads no env) | `README.md` | implementer, PR 2 |
+| Replace the two-line stub with install/dev/verify/e2e commands, including `pnpm exec playwright install chromium` (one-time browser install), "run `pnpm build` before `pnpm test:e2e`", and that `BASE_URL` is a test-time variable only (no `.env.example`/runbook entry: the app reads no env) | `README.md` | implementer, PR 2 |
 | `## [Unreleased] / ### Added` entry; learning note + `INDEX.md` line | `CHANGELOG.md`, `docs/learning/` | implementer, PR 2 |
-| No change needed: `verify` job already runs the four commands; `DATABASE_URL` is unused and harmless | `.github/workflows/ci.yml` | — |
+| `verify` job already runs the four commands (`DATABASE_URL` is unused and harmless); the e2e half of AC-10 is **not** run by any PR job: known gap, covered by the local run attached to PR 2 (AC-10 evidence above) until M4 | `.github/workflows/ci.yml` | owner, M4 |
 | `preview-deploy` uploads `.next` with `netlify deploy --dir=site`, which is not a supported path for a server build (ADR-0003); gated off by `DEVOS_E2E_PREVIEW`, so not blocking | `.github/workflows/ci.yml` | owner, when enabling previews (M4) |
 
 ## Failure modes
@@ -186,9 +213,12 @@ component they assert.
 | Values near `1e15` lose fractional precision in doubles | Derived digits beyond ~16 significant figures are noise | Cap at `1e15` (AC-7) keeps output honest; tests use formatted strings |
 | Hydration mismatch between server and client render | Console error, lost interactivity | Initial state is `''`/`'km'` on both sides; no `Date`, `Math.random`, locale or `window` reads during render |
 | Live region text changes before the region exists | Screen readers miss the first result | `role="status"` element is always rendered (empty string content) |
-| `@vitest/coverage-v8` missing or `test` script is `vitest` (watch) | `pnpm test -- --coverage` prompts/hangs in CI | Declared devDependency; `test: vitest run`; AC-10 run proves it |
+| `@vitest/coverage-v8` missing or `test` script is `vitest` (watch) | `pnpm test -- --coverage` prompts/hangs in CI | Declared devDependency; `test: vitest run` |
+| pnpm forwards `--coverage` in a way Vitest ignores (exit 0, no coverage) | AC-10 looks green while coverage never runs | Coverage confirmation step in the toolchain table: `coverage/` must exist and the v8 table must appear; otherwise `coverage.enabled: true` in the Vitest config, then a `--`-stripping wrapper script |
+| Derived value exceeds `MAX_DISTANCE` (source > ~6.2e14 mi gives km > 1e15) | Editing the derived field shows the max error on the field the visitor just touched | Accepted: needs a source above 6.2e14 mi, the message says what the limit is, and clearing the field recovers |
+| Derived value below 5e-7 formats as `0` (6 fraction digits) | Status reads e.g. `0.0000001 km = 0 mi`; editing the derived field starts from `0` | Accepted: the formatter is fixed by the PRD; the status still shows the source as typed |
 | Vitest collects `e2e/*.spec.ts` or Playwright collects `tests/` | Spurious failures | `include` in Vitest; `testDir: 'e2e'` in Playwright |
-| Node < 22.12 locally | Vitest 5 refuses to start | `.nvmrc` pinned to `22.12`; CI resolves via `node-version-file` |
+| Node < 22.12 locally (`.nvmrc` says `22`, an old 22.x is installed) | Vitest 5 refuses to start | `engines.node: ">=22.12"` + `engine-strict=true` fails `pnpm install` early with a clear message; CI resolves `.nvmrc` to the latest 22.x via `node-version-file` |
 | Zod 4 `.transform().pipe()` runs the number checks on a regex failure | Wrong (double) error or crash | Verify against installed types; fallback parse order given in APIs |
 | TypeScript 7 installed as `typescript` | ESLint config fails to load | Pin `typescript@5` |
 | Port 3000 already in use when running `pnpm test:e2e` locally | Playwright `webServer` fails to start | `reuseExistingServer` outside CI; document in README |
