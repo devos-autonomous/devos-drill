@@ -25,7 +25,8 @@ const DECIMAL_PATTERN = /^-?(?:\d+\.?\d*|\.\d+)$/;
 const distanceSchema = z
   .string()
   .regex(DECIMAL_PATTERN, FORMAT_ERROR)
-  .transform(Number)
+  // `+ 0` folds -0 into 0 so "-0" never renders as a signed distance.
+  .transform((s) => Number(s) + 0)
   .pipe(z.number().nonnegative(NEGATIVE_ERROR).max(MAX_DISTANCE, MAX_ERROR));
 
 export type ParseDistanceResult =
@@ -48,6 +49,8 @@ export function parseDistance(raw: string): ParseDistanceResult {
 const distanceFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 6,
   useGrouping: false,
+  // Distances are non-negative; never print "-0" for -0 or values that round to zero.
+  signDisplay: 'negative',
 });
 
 /** Fixed en-US, no-grouping, dot-decimal output that parseDistance can always re-parse. */
