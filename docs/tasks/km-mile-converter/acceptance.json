@@ -30,15 +30,15 @@
       "id": "AC-4",
       "given": "the page is open",
       "when": "\"26.2\" is typed into Miles, then \"10\"",
-      "then": "Kilometres shows \"42.164\", then \"16.093\"",
+      "then": "Kilometres shows \"42.165\" (42.1648128 rounded halfExpand to 3 fraction digits), then \"16.093\"",
       "test": null,
       "status": "failing"
     },
     {
       "id": "AC-5",
       "given": "the page is open",
-      "when": "\"1609.344\", \"100000\" and \"0.5\" are typed in turn into Kilometres",
-      "then": "Miles shows \"1\", \"62137.119\" and \"0.311\" respectively (halfExpand, at most 3 fraction digits, no trailing zeros, no grouping separators)",
+      "when": "\"1.609344\", \"100000\" and \"0.5\" are typed in turn into Kilometres",
+      "then": "Miles shows \"1\" (not \"1.000\"), \"62137.119\" and \"0.311\" respectively (halfExpand, at most 3 fraction digits, no trailing zeros, no grouping separators)",
       "test": null,
       "status": "failing"
     },

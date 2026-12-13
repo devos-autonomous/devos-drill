@@ -37,9 +37,10 @@ digits, no trailing zeros, no grouping separators, `.` decimal.
   `1.609344` and ≈ `0.621371192237334` (within 1e-9), `milesToKm(kmToMiles(x))` ≈ `x` for x ∈ {0, 5, 26.2, 1e6},
   and `1.609344` is the only conversion constant in `src/` (no `0.621371…` literal).
 - **AC-3** Given the page, When "5" is typed into Kilometres, Then Miles shows "3.107"; typing "0" shows "0".
-- **AC-4** Given the page, When "26.2" is typed into Miles, Then Kilometres shows "42.164"; "10" shows "16.093".
-- **AC-5** Given the page, When "1609.344" is typed into Kilometres, Then Miles shows "1"; "100000" shows
-  "62137.119" (no grouping); "0.5" shows "0.311".
+- **AC-4** Given the page, When "26.2" is typed into Miles, Then Kilometres shows "42.165" (42.1648128 rounded);
+  "10" shows "16.093".
+- **AC-5** Given the page, When "1.609344" is typed into Kilometres, Then Miles shows "1" (trailing zeros dropped);
+  "100000" shows "62137.119" (no grouping); "0.5" shows "0.311".
 - **AC-6** Given a field holds a value, When it is cleared or contains only whitespace, Then the other field is
   cleared, no error is shown, and neither field has `aria-invalid="true"`.
 - **AC-7** Given the page, When "abc", "1e3", "1.2.3" or "--1" is typed into either field, Then that field has
