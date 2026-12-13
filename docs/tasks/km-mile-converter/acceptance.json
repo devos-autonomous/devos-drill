@@ -36,8 +36,8 @@
     },
     {
       "id": "AC-5",
-      "given": "the page",
-      "when": "the \"Distance\" input is empty or contains only whitespace (\"   \")",
+      "given": "the page with \"10\" typed into the \"Distance\" input",
+      "when": "the user clears the input, or replaces its content with whitespace only (\"   \")",
       "then": "the message \"Enter a distance\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
       "test": null,
       "status": "failing"
@@ -60,9 +60,9 @@
     },
     {
       "id": "AC-8",
-      "given": "the page",
-      "when": "the user types \"1e16\"",
-      "then": "the message \"Distance must be 1,000,000,000,000,000 or less\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
+      "given": "the page with direction km → mi",
+      "when": "the user types \"1e15\", then clears and types \"1e16\"",
+      "then": "first the result reads \"621,371,192,237,333.9 mi\" with no error message and aria-invalid absent or \"false\"; then the message \"Distance must be 1,000,000,000,000,000 or less\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
       "test": null,
       "status": "failing"
     },

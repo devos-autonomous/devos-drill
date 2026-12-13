@@ -46,9 +46,9 @@ Error rule: the input gets `aria-invalid="true"` and `aria-describedby` pointing
   - Given the pure functions `kmToMiles` and `milesToKm` in `src/lib/convert.ts`
   - When called with `1`, `0.1`, `42.195`, `1e6` and `1e15`
   - Then `milesToKm(1) === 1.609344` and `|milesToKm(kmToMiles(x)) − x| ≤ 1e-12 · x` for every `x`
-- **AC-5** (empty)
-  - Given the page
-  - When the input is empty or whitespace only (`"   "`)
+- **AC-5** (emptied after editing; the untouched empty state is AC-10)
+  - Given the page with `10` typed into the "Distance" input
+  - When the user clears the input, or replaces its content with whitespace only (`"   "`)
   - Then the message `Enter a distance` is shown and the error rule applies
 - **AC-6** (not a number)
   - Given the page
@@ -58,10 +58,11 @@ Error rule: the input gets `aria-invalid="true"` and `aria-describedby` pointing
   - Given the page
   - When the user types `-5`
   - Then the message `Distance cannot be negative` is shown and the error rule applies
-- **AC-8** (upper bound)
-  - Given the page
-  - When the user types `1e16`
-  - Then the message `Distance must be 1,000,000,000,000,000 or less` is shown and the error rule applies
+- **AC-8** (upper bound is inclusive)
+  - Given the page with direction km → mi
+  - When the user types `1e15`, then clears and types `1e16`
+  - Then the result first reads `621,371,192,237,333.9 mi` with no error (`aria-invalid` absent or `false`); then the
+    message `Distance must be 1,000,000,000,000,000 or less` is shown and the error rule applies
 - **AC-9** (zero and scientific notation are valid)
   - Given the page with direction km → mi
   - When the user types `0`, then `1e3`
