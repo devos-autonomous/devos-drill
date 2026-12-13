@@ -13,8 +13,8 @@
     {
       "id": "AC-2",
       "given": "the direction is \"km → mi\"",
-      "when": "the visitor enters 100 in the Distance field",
-      "then": "without pressing any button, the aria-live=\"polite\" result region reads \"62.137 mi\"",
+      "when": "the visitor enters \"100\", then \" 100 \" (surrounding spaces), then \".5\" in the Distance field",
+      "then": "without pressing any button, the aria-live=\"polite\" result region reads \"62.137 mi\", \"62.137 mi\" and \"0.311 mi\" respectively",
       "test": null,
       "status": "failing"
     },
@@ -37,16 +37,16 @@
     {
       "id": "AC-5",
       "given": "the pure functions kmToMi and miToKm in src/lib/conversion.ts",
-      "when": "miToKm(1), kmToMi(1.609344) and the round trip kmToMi(miToKm(x)) for sample x in [0, 1e12] are evaluated",
-      "then": "they return 1.609344, 1 and x respectively within a relative tolerance of 1e-12, and the module defines a single exported constant equal to 1.609344 used by both directions",
+      "when": "miToKm(1), kmToMi(1.609344) and the round trip kmToMi(miToKm(x)) for x in {0, 1, 0.1, 123.456, 1e12} are evaluated",
+      "then": "miToKm(1) is exactly 1.609344, |kmToMi(1.609344) − 1| ≤ 1e-12, |kmToMi(miToKm(x)) − x| ≤ 1e-12 · max(1, |x|) for every sample x, and src/lib/conversion.ts exports MI_IN_KM = 1.609344 and the literal 1.609344 appears exactly once in the module source",
       "test": null,
       "status": "failing"
     },
     {
       "id": "AC-6",
       "given": "the formatDistance function",
-      "when": "it is called with (1609.344, \"km\"), (0.62137, \"mi\"), (1.2427, \"mi\") and (0, \"mi\")",
-      "then": "it returns \"1,609.344 km\", \"0.621 mi\", \"1.243 mi\" and \"0 mi\" respectively (en-GB, at most 3 fraction digits, half-expand rounding, no forced trailing zeros)",
+      "when": "it is called with (1609.344, \"km\"), (0.62137, \"mi\"), (1.2427, \"mi\"), (0.0625, \"km\") and (0, \"mi\")",
+      "then": "it returns \"1,609.344 km\", \"0.621 mi\", \"1.243 mi\", \"0.063 km\" and \"0 mi\" respectively (en-GB, at most 3 fraction digits, halfExpand rounding — 0.0625 is an exact tie that halfEven would render as 0.062 — no forced trailing zeros)",
       "test": null,
       "status": "failing"
     },
@@ -61,7 +61,7 @@
     {
       "id": "AC-8",
       "given": "any direction is selected",
-      "when": "the Distance field contains any of \"abc\", \"12abc\", \"1.2.3\", \"1e3\", \"0x10\", \"Infinity\", \"NaN\"",
+      "when": "the Distance field contains any of \"abc\", \"12abc\", \"1.2.3\", \"1e3\", \"0x10\", \"Infinity\", \"NaN\", \"1,000\", \"-abc\", \".\"",
       "then": "the error text \"Enter a number such as 12.5\" is rendered, the field has aria-invalid=\"true\" and an aria-describedby that references the error element's id, and no result is rendered",
       "test": null,
       "status": "failing"
@@ -69,24 +69,24 @@
     {
       "id": "AC-9",
       "given": "any direction is selected",
-      "when": "the Distance field contains \"1,5\"",
+      "when": "the Distance field contains \"1,5\" or \"12,50\"",
       "then": "the error text \"Use a dot as the decimal separator, for example 1.5\" is rendered with aria-invalid=\"true\" on the field, and no result is rendered",
       "test": null,
       "status": "failing"
     },
     {
       "id": "AC-10",
-      "given": "any direction is selected",
-      "when": "the Distance field contains \"-5\"",
-      "then": "the error text \"Distance cannot be negative\" is rendered with aria-invalid=\"true\" on the field, and no result is rendered",
+      "given": "the direction is \"km → mi\"",
+      "when": "the Distance field contains \"-5\" or \"-0.5\"",
+      "then": "the error text \"Distance cannot be negative\" is rendered with aria-invalid=\"true\" on the field and no result is rendered; when the field contains \"-0\" no error is rendered and the result region reads \"0 mi\"",
       "test": null,
       "status": "failing"
     },
     {
       "id": "AC-11",
       "given": "any direction is selected",
-      "when": "the Distance field contains \"1000000000001\" (greater than 1e12)",
-      "then": "the error text \"Enter a distance of at most 1,000,000,000,000\" is rendered with aria-invalid=\"true\" on the field, and no result is rendered; \"1000000000000\" is accepted",
+      "when": "the Distance field contains \"1000000000001\" or \"1000000000000.5\" (greater than 1e12)",
+      "then": "the error text \"Enter a distance of at most 1,000,000,000,000\" is rendered with aria-invalid=\"true\" on the field and no result is rendered; \"1000000000000\" is accepted: no error is rendered and a result is rendered",
       "test": null,
       "status": "failing"
     },
@@ -100,17 +100,9 @@
     },
     {
       "id": "AC-13",
-      "given": "the Zod form schema for { value: string, unit: \"km\" | \"mi\" } exported from src/lib/conversion.ts",
-      "when": "safeParse is called with unit \"yd\", with value missing, with value \"\", and with { value: \"5\", unit: \"mi\" }",
-      "then": "the first three return success=false and the last returns success=true with a parsed numeric value of 5 and unit \"mi\"",
-      "test": null,
-      "status": "failing"
-    },
-    {
-      "id": "AC-14",
-      "given": "a clean checkout on Node 22 with pnpm pinned via package.json packageManager",
-      "when": "pnpm install --frozen-lockfile, pnpm typecheck, pnpm lint, pnpm test -- --coverage and pnpm build are run in sequence, then pnpm test:e2e -- --project=chromium --grep @smoke",
-      "then": "every command exits 0 and at least one Playwright test tagged @smoke runs and passes, covering the AC-2 happy path and the AC-8 error path against the served page",
+      "given": "a clean checkout on the Node version in .nvmrc, pnpm pinned via package.json packageManager, and BASE_URL unset",
+      "when": "pnpm install --frozen-lockfile, pnpm typecheck, pnpm lint, pnpm test -- --coverage and pnpm build are run in sequence, then pnpm test:e2e -- --project=chromium --grep @smoke runs against the Playwright webServer",
+      "then": "every command exits 0 and at least one Playwright test tagged @smoke runs and passes, covering the AC-2 happy path (\"100\" → \"62.137 mi\") and the AC-8 error path (\"abc\" → error text) against the served page",
       "test": null,
       "status": "failing"
     }
