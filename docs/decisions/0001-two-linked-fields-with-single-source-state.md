@@ -1,6 +1,6 @@
 ---
 # MADR 4.0.0 (https://adr.github.io/madr/)
-status: proposed # accepted at Gate 2 by the owner
+status: rejected # withdrawn at design gate round 1 (not an ADR); number not reused
 date: 2026-12-13
 decision-makers: Caleb (+ AI: Claude Fable 5.1)
 consulted: research `docs/auto-dev/ad-20261213-0311-a-one-page-app-that/research.md` (O3)
@@ -8,6 +8,9 @@ informed: implementer and test-engineer of `docs/tasks/km-mi-converter`
 ---
 
 # Convert with two linked fields driven by a single-source state, not a direction toggle or a submit button
+
+Withdrawn at design gate round 1; rationale folded into `docs/design/km-mi-converter.md` § Components ›
+Decisions recorded here. Not an ADR (reversible in one PR). The file is kept so the number is not reused.
 
 ## Context and Problem Statement
 

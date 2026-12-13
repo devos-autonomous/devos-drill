@@ -2,9 +2,11 @@
 
 Date: 2026-12-13 · PRD: `docs/prd/km-mi-converter.md` · Acceptance: `docs/tasks/km-mi-converter/acceptance.json`
 Research: `docs/auto-dev/ad-20261213-0311-a-one-page-app-that/research.md`
-ADRs: `0002` (raw-string Zod validation, fixed number policy) · `0003` (default server build, not static
-export). The interaction model and the styling choice are recorded in the Decisions paragraph under
-Components, not as ADRs (both are reversible in one PR).
+ADRs: the accepted set is `0002` (raw-string Zod validation, fixed number policy) and `0003` (default
+server build, not static export). `ADR-0001` (interaction model) and `ADR-0004` (styling) exist on disk
+with `status: rejected`: withdrawn at design gate round 1 and folded into the Decisions paragraph under
+Components, because both are reversible in one PR and so are not ADRs. The files are kept and their
+numbers are not reused; the next free ADR number is `0005`.
 
 The repository has no application code yet (no `package.json`, `src/`, lockfile or `.gitignore`), so this
 design covers two things: the toolchain bootstrap that makes the four CI verify commands exist, and the
@@ -141,10 +143,13 @@ e2e/converter.spec.ts       @smoke: load /, AC-1, one AC-5 case (AC-10)
   shape with no synchronisation effects. Cost: a lone `-` or `.` shows the format error for a keystroke.
   Revisit if a third unit arrives (a unit picker per field beats N linked fields) or the error flash is
   reported as friction.
-- **Plain global stylesheet, no Tailwind** (`--no-tailwind` at scaffold time). One page with two fields
-  needs ~30 lines of CSS; Tailwind v4 wiring is unresearched and would push the scaffold PR toward the
-  400-line cap. A later design brief that picks a token system migrates this one page in a single PR.
-  Confirmation: `package.json` lists no `tailwindcss`; `src/app/globals.css` is the only stylesheet.
+- **Plain global stylesheet, no Tailwind.** One page with two fields needs ~30 lines of CSS; Tailwind v4
+  wiring is unresearched and would push the scaffold PR toward the 400-line cap. A later design brief that
+  picks a token system migrates this one page in a single PR. Confirmation: `package.json` lists no
+  `tailwindcss` or `@tailwindcss/postcss`; `src/app/globals.css` is the only stylesheet.
+
+(Both were first drafted as ADR-0001 and ADR-0004; those files remain with `status: rejected` and point
+here.)
 
 Toolchain (bootstrap; versions are whatever `pnpm add` resolves today, then verified against
 `node_modules` types — research could not confirm exact versions):
@@ -163,11 +168,15 @@ Toolchain (bootstrap; versions are whatever `pnpm add` resolves today, then veri
 | `.gitignore` | `node_modules/`, `.next/`, `out/`, `coverage/`, `test-results/`, `playwright-report/`, `next-env.d.ts`, `*.tsbuildinfo`, `.env*.local` |
 | `.nvmrc` | stays `22` (already in the repo; CI's `node-version-file` resolves to the latest 22.x, which carries the current security patches). The Vitest 5 floor of 22.12.0 is enforced by `engines` in `package.json`, not by pinning `.nvmrc` to a December 2024 patch release. If an exact pin is ever wanted, pin the current 22.x patch at that time and name it in the PR |
 
-Scaffolding method: run `pnpm create next-app@latest . --ts --app --src-dir --eslint --no-tailwind
---use-pnpm --yes`, then delete the generated `AGENTS.md`, `public/*.svg`, demo page content and any
-`README` boilerplate so the diff stays small; hand-write the Vitest and Playwright configs. Hand-writing
-every file is an acceptable alternative if the generator's flags misbehave; the resulting file set is the
-same.
+Scaffolding method: **hand-write every file in the table above** (plus `src/app/layout.tsx` and a
+placeholder `src/app/page.tsx`), then `pnpm install` to produce the lockfile. The table is the complete
+file list, so this is less work and less diff than generating and pruning, and it does not depend on
+`create-next-app`, which refuses to run in a non-empty directory (the repo root already holds `docs/`,
+`.github/`, `CLAUDE.md`, `.nvmrc`). Optional reference only: run
+`pnpm create next-app@latest ref --ts --app --src-dir --eslint --no-tailwind --use-pnpm --yes` in a scratch
+directory **outside the repo** and copy only `src/app/layout.tsx` and `eslint.config.mjs` as a starting
+point; nothing else from the scratch output enters the repo. Versions are confirmed by `pnpm add` and
+`node_modules` types as noted above, whichever method is used.
 
 Recommended PR split (CI `size` job caps a PR at 400 changed lines; Markdown counts):
 
@@ -196,7 +205,7 @@ deploys), not "no change needed"; the `verify` job stays as it is.
 | Create the task files for the split above (`docs/tasks/001-scaffold.md`, `docs/tasks/002-converter.md`) with the AC → test mapping from this doc | `docs/tasks/` | plan stage |
 | Keep `.nvmrc` at `22`; add `"engines": { "node": ">=22.12" }` and `.npmrc` with `engine-strict=true` | `package.json`, `.npmrc` | implementer, PR 1 |
 | All toolchain and source files listed in Components | repo root, `src/`, `tests/`, `e2e/` | implementer + test-engineer, PRs 1–2 |
-| The PRD's Out-of-scope line "ADRs (no hard-to-reverse decision)" is superseded only for ADR-0003 (build output is product-wide and shapes hosting) and ADR-0002 (the boundary validation policy, DoD 8); the other two choices were folded into this doc's Decisions paragraph instead. Note the exception in the PRD's open questions or leave the line as is | `docs/prd/km-mi-converter.md` | spec owner (optional, not blocking) |
+| The PRD's Out-of-scope line "ADRs (no hard-to-reverse decision)" is superseded only for ADR-0003 (build output is product-wide and shapes hosting) and ADR-0002 (the boundary validation policy, DoD 8). ADR-0001 and ADR-0004 exist with `status: rejected` (withdrawn at design gate round 1, folded into this doc's Decisions paragraph); the accepted set is 0002 and 0003; numbers are not reused. Note the exception in the PRD's open questions or leave the line as is | `docs/prd/km-mi-converter.md` | spec owner (optional, not blocking) |
 | Add an `## Overview`/`## Contracts` section for this feature (components, trust boundary = the input field, no persisted data) | `docs/architecture.md` | implementer, PR 2 (DoD 10) |
 | Replace the two-line stub with install/dev/verify/e2e commands, including `pnpm exec playwright install chromium` (one-time browser install), "run `pnpm build` before `pnpm test:e2e`", and that `BASE_URL` is a test-time variable only (no `.env.example`/runbook entry: the app reads no env) | `README.md` | implementer, PR 2 |
 | `## [Unreleased] / ### Added` entry; learning note + `INDEX.md` line | `CHANGELOG.md`, `docs/learning/` | implementer, PR 2 |
