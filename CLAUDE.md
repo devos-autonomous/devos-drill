@@ -7,6 +7,8 @@
 - <Data: e.g. Prisma + Postgres>
 - <Auth, payments, observability: e.g. Clerk, Sentry, PostHog>
 - Package manager: pnpm (only pnpm; no npm/yarn lockfiles)
+  `package.json` must set `packageManager` (`pnpm@<exact version>`): CI's pnpm setup reads the
+  version from it and fails without it.
 - Host: <Netlify | Vercel>; production publishes only through `deploy.yml` (Gate 4)
 
 ## Commands
