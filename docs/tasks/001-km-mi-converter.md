@@ -67,6 +67,17 @@ alone exceed 400 lines and the orchestrator opens one integration PR per run. On
 apply the label; agent stages have no GitHub token. Labels do not re-trigger CI, so re-run
 `ci / size` after labeling (`gh run rerun <id> --failed`).
 
+## Owner actions (agent stages cannot close these)
+Review round 5 raised these. An agent can't close any of them from the build sandbox:
+1. **E2E evidence (AC-1, AC-2, AC-4..AC-7, AC-9..AC-12).** The Chromium download fails in the
+   sandbox (`playwright install chromium` errors). Run `pnpm exec playwright install chromium &&
+   pnpm build && pnpm test:e2e` somewhere with network access, attach the result, then flip the
+   statuses in `acceptance.json`. Alternatively, add a CI job that runs the e2e suite.
+2. **`BASE_URL` in `.env.example` (DoD #6).** The harness blocks agent writes to `.env*`, so add
+   `# BASE_URL=""` (optional, test-time, used by `playwright.config.ts`) and remove the test-time
+   exemption from `docs/runbook.md` "Environment variables".
+3. **Size.** Apply `large-pr-approved` to PR #11 (see "Size estimate"), then re-run `ci / size`.
+
 ## Depends on
 - none
 
