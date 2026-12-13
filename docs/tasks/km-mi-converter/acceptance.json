@@ -1,0 +1,86 @@
+{
+  "slug": "km-mi-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the page at / is loaded and both fields are empty",
+      "when": "the visitor types 10 in the kilometres field",
+      "then": "the miles field shows 6.213712 and a role=\"status\" region reads \"10 km = 6.213712 mi\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the page is loaded",
+      "when": "the visitor types 26.2 in the miles field",
+      "then": "the kilometres field shows 42.164813",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "the pure module exports kmToMiles, milesToKm and KM_PER_MILE = 1.609344",
+      "when": "called with 1.609344 km, 1 mi, 0, and x = 123.456 round-tripped through milesToKm(kmToMiles(x))",
+      "then": "results are 1 mi, 1.609344 km, 0, and the round-trip equals x within 1e-9",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "10 is in the kilometres field and 6.213712 is shown in miles",
+      "when": "the visitor clears the kilometres field or enters only whitespace",
+      "then": "the miles field and the status region are empty and no error text or aria-invalid is present",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "the page is loaded",
+      "when": "the visitor enters any of \"abc\", \"12abc\", \"1e3\", \"0x10\", \"1,5\", \"1.2.3\", \"--1\" in a field",
+      "then": "that field has aria-invalid=\"true\", the error \"Enter a number using digits and an optional dot (.) decimal separator\" is linked via aria-describedby, and the other field is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "the page is loaded",
+      "when": "the visitor enters -5 in either field",
+      "then": "that field is aria-invalid with the error \"Distance cannot be negative\" and no result is shown",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "the page is loaded",
+      "when": "the visitor enters a value greater than 1000000000000000 (1e15) in either field",
+      "then": "that field is aria-invalid with the error \"Enter a value of at most 1,000,000,000,000,000\" and no result is shown",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "the pure parseDistance function",
+      "when": "called with \"0.5\", \".5\", \"12.\", \" 7 \", \"0\"",
+      "then": "it returns success with 0.5, 0.5, 12, 7, 0 respectively",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "the page is rendered",
+      "when": "the DOM is inspected",
+      "then": "each field is an <input type=\"text\" inputmode=\"decimal\" autocomplete=\"off\"> with a visible <label> (\"Kilometres\", \"Miles\"), and the result region has role=\"status\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "a fresh clone after pnpm install --frozen-lockfile",
+      "when": "pnpm typecheck && pnpm lint && pnpm test -- --coverage && pnpm build runs, then pnpm test:e2e --grep @smoke against the built app",
+      "then": "every command exits 0 and the @smoke spec loads / and asserts AC-1 plus one invalid-input case",
+      "test": null,
+      "status": "failing"
+    }
+  ]
+}
