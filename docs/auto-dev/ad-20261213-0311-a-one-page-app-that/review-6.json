@@ -1,0 +1,20 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/pr-body.md",
+        "line": 43,
+        "category": "diff-size",
+        "summary": "The diff is well over the 400-line cap, and nothing in the repo shows the large-pr-approved label was applied.",
+        "failure": "Leaving out lockfiles and docs/auto-dev, the diff has about 1,935 changed lines. Code, tests and config alone (src, tests, e2e and config files) come to about 800. Definition-of-done rule 3 needs ≤400 changed lines or the `large-pr-approved` label. The PR body says the owner still has to apply that label. Until then, `ci / size` fails.",
+        "fix": "The owner applies `large-pr-approved` and re-runs `ci / size`. The other option is to split the work into smaller PRs: scaffold/config, pure module + unit tests, then UI + e2e."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}

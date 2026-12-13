@@ -13,9 +13,10 @@
     "Pure conversion module src/lib/convert.ts: KM_PER_MILE=1.609344, kmToMiles, milesToKm, Zod parseDistance (plain decimal, non-negative, <= 1e15, fixed errors) and en-US no-grouping formatter",
     "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
   ],
-  "reviewRound": 2,
+  "reviewRound": 0,
   "fingerprints": {},
   "passingHistory": [
+    2,
     2,
     2,
     2,
@@ -374,6 +375,46 @@
     {
       "name": "Build",
       "startedAt": "2026-12-13T04:06:43.928Z",
+      "endedAt": "2026-12-13T04:07:28.198Z",
+      "sessionId": "da62438b-752d-4381-a109-1640090b77cc",
+      "verdict": "1 file(s)",
+      "costUsdEstimate": 0.1847633,
+      "numTurns": 12,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T04:07:28.214Z",
+      "endedAt": "2026-12-13T04:07:33.335Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-7.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T04:07:33.343Z",
+      "endedAt": "2026-12-13T04:08:04.881Z",
+      "sessionId": "7f972737-da62-4cd4-bf30-ecf173d5be12",
+      "verdict": "CHANGES_REQUESTED+PASS (1 finding(s))",
+      "costUsdEstimate": 0.21402960000000001,
+      "numTurns": 9,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-6.json"
+    },
+    {
+      "name": "Approach",
+      "startedAt": "2026-12-13T04:08:04.893Z",
+      "endedAt": "2026-12-13T04:11:46.578Z",
+      "sessionId": "4ae1ba46-8386-4ca4-bcb4-fe654b61f3b4",
+      "verdict": "approach 2: Stop looping on an owner-only gate: change no code; correct the one wrong instruction (label + `gh run rerun` can't work, re-runs reuse the original event payload) and give the owner one action that yields a fresh pull_request event so ci/size and the reviewer both see the label.",
+      "costUsdEstimate": 1.9647136500000002,
+      "numTurns": 26,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/approach-run-2.md"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T04:11:46.591Z",
       "endedAt": null,
       "sessionId": null,
       "verdict": null,
@@ -673,6 +714,13 @@
         "resume": "Build",
         "strategy": "Stop editing code: the size finding is a governance item no agent stage can close. Make the exemption verifiable in-repo (task file, PR body, CI-exact numstat) and hand the `large-pr-approved` label to the owner instead of looping Build→Review.",
         "openQuestion": "If this is still CHANGES_REQUESTED, Caleb must choose one: (a) label PR #11 `large-pr-approved`, re-run `ci / size`, and have the orchestrator pass `gh pr view --json labels` to the Review stage; or (b) change the rule for orchestrator integration PRs (e.g. the pending `ci/size-on-integration-flow` "
+      },
+      {
+        "n": 2,
+        "trigger": "review round 3 still CHANGES_REQUESTED",
+        "resume": "Build",
+        "strategy": "Stop looping on an owner-only gate: change no code; correct the one wrong instruction (label + `gh run rerun` can't work, re-runs reuse the original event payload) and give the owner one action that yields a fresh pull_request event so ci/size and the reviewer both see the label.",
+        "openQuestion": "Caleb must pick how integration PRs opened by the orchestrator satisfy DoD 3, because an agent can neither label nor split them: (a) keep the 400-line rule and make `large-pr-approved` a standing owner step for every run (label PR #11, then push/`labeled` trigger so ci/size sees it, and give the Rev"
       }
     ]
   }

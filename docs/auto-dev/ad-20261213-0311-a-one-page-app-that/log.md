@@ -72,3 +72,7 @@
 - 2026-12-13T04:06:08.433Z blocked by role-guard: role-guard (code-reviewer): git grep is not read-only. Allowed: git diff/log/show/status/blame.
 - 2026-12-13T04:06:43.915Z Review: CHANGES_REQUESTED+PASS (3 finding(s)) $0.32 16 turns -> Build
 - 2026-12-13T04:07:16.465Z blocked by autonomy-guard: Autonomous run: touching an env file (.env; only .env.example is yours) is not allowed here. Do not retry or work around it; if the task needs it, say so in your result and leave it for Caleb.
+- 2026-12-13T04:07:28.200Z Build: 1 file(s) $0.18 12 turns -> Verify
+- 2026-12-13T04:07:33.336Z Verify: green (2 AC passing) -> Review
+- 2026-12-13T04:08:04.883Z Review: CHANGES_REQUESTED+PASS (1 finding(s)) $0.21 9 turns -> Approach
+- 2026-12-13T04:11:46.580Z Approach: approach 2: Stop looping on an owner-only gate: change no code; correct the one wrong instruction (label + `gh run rerun` can't work, re-runs reuse the original event payload) and give the owner one action that yields a fresh pull_request event so ci/size and the reviewer both see the label. $1.96 26 turns -> Build
