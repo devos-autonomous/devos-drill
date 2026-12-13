@@ -33,7 +33,7 @@
         "path": "tests/convert.test.ts",
         "name": "convert (pure module) > AC-3 exact factor and round-trip"
       },
-      "status": "failing"
+      "status": "passing"
     },
     {
       "id": "AC-4",
@@ -88,7 +88,7 @@
         "path": "tests/convert.test.ts",
         "name": "convert (pure module) > AC-8 accepted decimal forms"
       },
-      "status": "failing"
+      "status": "passing"
     },
     {
       "id": "AC-9",
