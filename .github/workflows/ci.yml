@@ -46,13 +46,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
+      # The limit keeps a PR small enough for a person to review line by line. It is not applied to
+      # the autonomous integration flow (Dev OS ADR-009 and decisions/0011 in claude-super-setup): a run's PR into `develop` carries a
+      # whole feature (spec, design, contract tests, code; 1,859 lines before any app code in Drill 1)
+      # and is judged by the required checks and the independent review, and the `develop` -> `main`
+      # release PR collects PRs that already passed. Every other PR keeps the limit. A run's own
+      # records (docs/auto-dev, docs/handover) never count.
       - name: Changed lines ≤ 400 (excl. lockfiles/generated) unless labeled large-pr-approved
         env:
           LABELS: "${{ join(github.event.pull_request.labels.*.name, ',') }}"
           BASE: "${{ github.base_ref }}"
+          HEAD_REF: "${{ github.head_ref }}"
+          SAME_REPO: "${{ github.event.pull_request.head.repo.full_name == github.repository }}"
         run: |
-          N=$(git diff --numstat "origin/$BASE...HEAD" -- . ':!*lock*' ':!**/generated/**' ':!**/*.snap' | awk '{s+=$1+$2} END{print s+0}')
-          echo "changed=$N"; [[ "$LABELS" == *large-pr-approved* ]] || [ "$N" -le 400 ]
+          N=$(git diff --numstat "origin/$BASE...HEAD" -- . ':!*lock*' ':!**/generated/**' ':!**/*.snap' ':!docs/auto-dev/**' ':!docs/handover/**' | awk '{s+=$1+$2} END{print s+0}')
+          echo "changed=$N"
+          if [ "$BASE" = "develop" ]; then echo "base is develop (autonomous integration): limit not applied"; exit 0; fi
+          if [ "$BASE" = "main" ] && [ "$HEAD_REF" = "develop" ] && [ "$SAME_REPO" = "true" ]; then echo "develop -> main release PR: limit not applied"; exit 0; fi
+          [[ "$LABELS" == *large-pr-approved* ]] || [ "$N" -le 400 ]
   # Keep a Changelog (CLAUDE.md "Definition of done"): a PR that changes code must add an entry to
   # CHANGELOG.md. Code = any path except Markdown, docs/ and .github/. A PR with no user-visible
   # change takes the skip-changelog label; labels do not re-trigger CI, so re-run this job after
