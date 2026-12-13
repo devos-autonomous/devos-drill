@@ -1,0 +1,94 @@
+{
+  "slug": "km-mile-converter",
+  "class": "feature",
+  "items": [
+    {
+      "id": "AC-1",
+      "given": "the page at / with direction \"Kilometres to miles\" selected (default)",
+      "when": "the user types 10 into the \"Distance\" input",
+      "then": "the <output> result (role status) reads \"6.2137 mi\" without any submit button being pressed",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-2",
+      "given": "the page with direction \"Miles to kilometres\" selected",
+      "when": "the user types 10 into the \"Distance\" input",
+      "then": "the result reads \"16.0934 km\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-3",
+      "given": "10 entered with direction km → mi and the result showing \"6.2137 mi\"",
+      "when": "the user selects \"Miles to kilometres\"",
+      "then": "the result reads \"16.0934 km\" without re-typing the value",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-4",
+      "given": "the pure functions kmToMiles and milesToKm exported from src/lib/convert.ts",
+      "when": "called with 1, 0.1, 42.195, 1e6 and 1e15",
+      "then": "milesToKm(1) === 1.609344 exactly and |milesToKm(kmToMiles(x)) - x| <= 1e-12 * x for every x",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-5",
+      "given": "the page",
+      "when": "the \"Distance\" input is empty or contains only whitespace (\"   \")",
+      "then": "the message \"Enter a distance\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-6",
+      "given": "the page",
+      "when": "the user types \"abc\", \"12px\", \"1,5\" or \"NaN\"",
+      "then": "the message \"Enter a number\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-7",
+      "given": "the page",
+      "when": "the user types \"-5\"",
+      "then": "the message \"Distance cannot be negative\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-8",
+      "given": "the page",
+      "when": "the user types \"1e16\"",
+      "then": "the message \"Distance must be 1,000,000,000,000,000 or less\" is shown, the input has aria-invalid=\"true\" and aria-describedby pointing at the message element, and the result is empty",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-9",
+      "given": "the page with direction km → mi",
+      "when": "the user types \"0\", then clears and types \"1e3\"",
+      "then": "the result reads \"0 mi\", then \"621.3712 mi\", no error message is shown, and aria-invalid is absent or \"false\"",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-10",
+      "given": "the page just loaded with nothing typed",
+      "when": "the DOM is inspected",
+      "then": "the message element exists and is empty with aria-live=\"polite\" and aria-atomic=\"true\"; the \"Distance\" input has type=\"text\" and inputmode=\"decimal\" and aria-invalid=\"true\" is not set",
+      "test": null,
+      "status": "failing"
+    },
+    {
+      "id": "AC-11",
+      "given": "the built app served at BASE_URL (or the Playwright webServer when BASE_URL is unset)",
+      "when": "a Playwright test tagged @smoke on project chromium opens / and types \"5\" into the \"Distance\" input",
+      "then": "the heading \"Kilometres ↔ miles\" is visible and the result reads \"3.1069 mi\"",
+      "test": null,
+      "status": "failing"
+    }
+  ]
+}
