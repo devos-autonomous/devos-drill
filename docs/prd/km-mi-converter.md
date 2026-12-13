@@ -1,6 +1,6 @@
 # PRD: One-page kilometres ⇄ miles converter
 
-Class: feature · Owner: auto-dev (`ad-20261213-0036-a-one-page-app-that`) · Status: Draft (round 2)
+Class: feature · Owner: auto-dev (`ad-20261213-0036-a-one-page-app-that`) · Status: Draft (round 3)
 Research: `docs/auto-dev/ad-20261213-0036-a-one-page-app-that/research.md` (F1–F13, O1–O6)
 
 ## Problem
@@ -43,14 +43,16 @@ instantly; and when I mistype, I want to be told what to fix rather than get a w
 - Formatting (O5-A): `Intl.NumberFormat("en-GB", { maximumFractionDigits: 3 })` (default
   `halfExpand`), no forced trailing zeros, result text is `<number> <unit>`.
 - Errors (F10): message text rendered in an element the input references via `aria-describedby`;
-  `aria-invalid="true"` only while invalid; result hidden while invalid.
+  `aria-invalid="true"` only while invalid; the result region stays mounted but empty while the
+  field is empty or invalid (never unmounted, so the `aria-live` region keeps announcing).
 
 ### Acceptance
 IDs and wording are identical to `docs/tasks/km-mi-converter/acceptance.json`.
 
 - **AC-1** Given the app is running · When a visitor opens `/` · Then the page shows a level-1
   heading, a text field labelled "Distance" (`type="text"`, `inputmode="decimal"`), a direction
-  control whose default selection is `km → mi`, and neither a result nor an error message.
+  control whose default selection is `km → mi`, the result region is present and empty, and no
+  error message is rendered.
 - **AC-2** Given the direction is `km → mi` · When the visitor enters `100`, then ` 100 ` (surrounding
   spaces), then `.5` · Then without pressing any button the `aria-live="polite"` result region reads
   `62.137 mi`, `62.137 mi` and `0.311 mi` respectively.
@@ -69,28 +71,30 @@ IDs and wording are identical to `docs/tasks/km-mi-converter/acceptance.json`.
   and `0 mi` respectively (en-GB, at most 3 fraction digits, halfExpand — 0.0625 is an exact tie that
   halfEven would render as 0.062 — no forced trailing zeros).
 - **AC-7** Given any direction · When the Distance field is empty or contains only whitespace · Then
-  no result and no error message are rendered and the field has no `aria-invalid` attribute.
+  the result region is present and empty, no error message is rendered, and the field has no
+  `aria-invalid` attribute.
 - **AC-8** Given any direction · When the field contains any of `abc`, `12abc`, `1.2.3`, `1e3`, `0x10`,
   `Infinity`, `NaN`, `1,000`, `-abc`, `.` · Then the error text "Enter a number such as 12.5" is
   rendered, the field has `aria-invalid="true"` and an `aria-describedby` that references the error
-  element's id, and no result is rendered.
+  element's id, and the result region is present and empty.
 - **AC-9** Given any direction · When the field contains `1,5` or `12,50` · Then the error text "Use a
   dot as the decimal separator, for example 1.5" is rendered with `aria-invalid="true"` on the field,
-  and no result is rendered.
+  and the result region is present and empty.
 - **AC-10** Given direction `km → mi` · When the field contains `-5` or `-0.5` · Then the error text
-  "Distance cannot be negative" is rendered with `aria-invalid="true"` on the field and no result is
-  rendered; when it contains `-0` no error is rendered and the result reads `0 mi`.
+  "Distance cannot be negative" is rendered with `aria-invalid="true"` on the field and the result
+  region is present and empty; when it contains `-0` no error is rendered and the result reads `0 mi`.
 - **AC-11** Given any direction · When the field contains `1000000000001` or `1000000000000.5`
   (greater than 1e12) · Then the error text "Enter a distance of at most 1,000,000,000,000" is
-  rendered with `aria-invalid="true"` on the field and no result is rendered; `1000000000000` is
-  accepted: no error is rendered and a result is rendered.
+  rendered with `aria-invalid="true"` on the field and the result region is present and empty;
+  `1000000000000` is accepted: no error is rendered and the result region is non-empty.
 - **AC-12** Given the field contains `abc` and the AC-8 error is rendered · When the visitor replaces
   the value with `5` with direction `km → mi` · Then the error element is removed, `aria-invalid` is
   no longer present on the field, and the result region reads `3.107 mi`.
 - **AC-13** Given a clean checkout on the Node version in `.nvmrc`, pnpm pinned via `package.json`
   `packageManager`, and `BASE_URL` unset · When `pnpm install --frozen-lockfile`, `pnpm typecheck`,
-  `pnpm lint`, `pnpm test -- --coverage` and `pnpm build` run in sequence, then
-  `pnpm test:e2e -- --project=chromium --grep @smoke` runs against the Playwright `webServer` · Then
+  `pnpm lint`, `pnpm test -- --coverage`, `pnpm build` and `pnpm exec playwright install chromium`
+  run in sequence, then `pnpm test:e2e -- --project=chromium --grep @smoke` runs against the
+  Playwright `webServer` · Then
   every command exits 0 and at least one Playwright test tagged `@smoke` runs and passes, covering the
   AC-2 happy path (`100` → `62.137 mi`) and the AC-8 error path (`abc` → error text) against the served page.
 

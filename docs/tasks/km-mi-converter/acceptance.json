@@ -6,7 +6,7 @@
       "id": "AC-1",
       "given": "the app is running",
       "when": "a visitor opens /",
-      "then": "the page shows a level-1 heading, a text field labelled \"Distance\" (type=\"text\", inputmode=\"decimal\"), a direction control whose default selection is \"km → mi\", and neither a result nor an error message",
+      "then": "the page shows a level-1 heading, a text field labelled \"Distance\" (type=\"text\", inputmode=\"decimal\"), a direction control whose default selection is \"km → mi\", the result region is present and empty, and no error message is rendered",
       "test": null,
       "status": "failing"
     },
@@ -54,7 +54,7 @@
       "id": "AC-7",
       "given": "any direction is selected",
       "when": "the Distance field is empty or contains only whitespace",
-      "then": "no result and no error message are rendered and the field has no aria-invalid attribute",
+      "then": "the result region is present and empty, no error message is rendered, and the field has no aria-invalid attribute",
       "test": null,
       "status": "failing"
     },
@@ -62,7 +62,7 @@
       "id": "AC-8",
       "given": "any direction is selected",
       "when": "the Distance field contains any of \"abc\", \"12abc\", \"1.2.3\", \"1e3\", \"0x10\", \"Infinity\", \"NaN\", \"1,000\", \"-abc\", \".\"",
-      "then": "the error text \"Enter a number such as 12.5\" is rendered, the field has aria-invalid=\"true\" and an aria-describedby that references the error element's id, and no result is rendered",
+      "then": "the error text \"Enter a number such as 12.5\" is rendered, the field has aria-invalid=\"true\" and an aria-describedby that references the error element's id, and the result region is present and empty",
       "test": null,
       "status": "failing"
     },
@@ -70,7 +70,7 @@
       "id": "AC-9",
       "given": "any direction is selected",
       "when": "the Distance field contains \"1,5\" or \"12,50\"",
-      "then": "the error text \"Use a dot as the decimal separator, for example 1.5\" is rendered with aria-invalid=\"true\" on the field, and no result is rendered",
+      "then": "the error text \"Use a dot as the decimal separator, for example 1.5\" is rendered with aria-invalid=\"true\" on the field, and the result region is present and empty",
       "test": null,
       "status": "failing"
     },
@@ -78,7 +78,7 @@
       "id": "AC-10",
       "given": "the direction is \"km → mi\"",
       "when": "the Distance field contains \"-5\" or \"-0.5\"",
-      "then": "the error text \"Distance cannot be negative\" is rendered with aria-invalid=\"true\" on the field and no result is rendered; when the field contains \"-0\" no error is rendered and the result region reads \"0 mi\"",
+      "then": "the error text \"Distance cannot be negative\" is rendered with aria-invalid=\"true\" on the field and the result region is present and empty; when the field contains \"-0\" no error is rendered and the result region reads \"0 mi\"",
       "test": null,
       "status": "failing"
     },
@@ -86,7 +86,7 @@
       "id": "AC-11",
       "given": "any direction is selected",
       "when": "the Distance field contains \"1000000000001\" or \"1000000000000.5\" (greater than 1e12)",
-      "then": "the error text \"Enter a distance of at most 1,000,000,000,000\" is rendered with aria-invalid=\"true\" on the field and no result is rendered; \"1000000000000\" is accepted: no error is rendered and a result is rendered",
+      "then": "the error text \"Enter a distance of at most 1,000,000,000,000\" is rendered with aria-invalid=\"true\" on the field and the result region is present and empty; \"1000000000000\" is accepted: no error is rendered and the result region is non-empty",
       "test": null,
       "status": "failing"
     },
@@ -101,7 +101,7 @@
     {
       "id": "AC-13",
       "given": "a clean checkout on the Node version in .nvmrc, pnpm pinned via package.json packageManager, and BASE_URL unset",
-      "when": "pnpm install --frozen-lockfile, pnpm typecheck, pnpm lint, pnpm test -- --coverage and pnpm build are run in sequence, then pnpm test:e2e -- --project=chromium --grep @smoke runs against the Playwright webServer",
+      "when": "pnpm install --frozen-lockfile, pnpm typecheck, pnpm lint, pnpm test -- --coverage, pnpm build and pnpm exec playwright install chromium are run in sequence, then pnpm test:e2e -- --project=chromium --grep @smoke runs against the Playwright webServer",
       "then": "every command exits 0 and at least one Playwright test tagged @smoke runs and passes, covering the AC-2 happy path (\"100\" → \"62.137 mi\") and the AC-8 error path (\"abc\" → error text) against the served page",
       "test": null,
       "status": "failing"
