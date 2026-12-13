@@ -1,0 +1,38 @@
+{
+  "codeReviewer": {
+    "verdict": "CHANGES_REQUESTED",
+    "findings": [
+      {
+        "severity": "SHOULD-FIX",
+        "file": "e2e/converter.spec.ts",
+        "line": 42,
+        "category": "acceptance",
+        "summary": "The tests linked to AC-1, AC-2, AC-4–AC-7, AC-9, AC-11 and AC-12 (e2e/converter.spec.ts) and AC-10 (e2e/smoke.spec.ts) have never run to a pass. Verify reports e2e=skip, and acceptance.json still marks them \"failing\".",
+        "failure": "The contract's failingOutput for every e2e item is `browserType.launch: Executable doesn't exist` (the browser download was blocked). So these tests were never red for a behavioural reason and never green. AC-10 explicitly requires `pnpm test:e2e --grep @smoke` to exit 0. docs/design/km-mi-converter.md:212 admits no PR job runs it. DoD item 1 (the linked test passes) is unmet for 10 of 12 items.",
+        "fix": "Run `pnpm exec playwright install chromium && pnpm build && pnpm test:e2e` somewhere with browser access. Attach the passing run or trace, and update acceptance.json statuses. Otherwise, add a CI job that runs the e2e suite before merge."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "docs/runbook.md",
+        "line": 28,
+        "category": "claude-md",
+        "summary": "The runbook gives itself an exemption: test-time env vars do not go in `.env.example`. This contradicts CLAUDE.md DoD item 6, and the repo has no `.env.example` at all.",
+        "failure": "`playwright.config.ts:5` reads a new env var, `process.env.BASE_URL`. CLAUDE.md DoD item 6 says a new env var must be in `.env.example` AND in docs/runbook.md. Instead of adding it, this diff rewrites runbook lines 27-29 to exempt test-time variables. Line 27 also still says every variable is listed in `.env.example`, a file that does not exist. Review rounds T-1/review-1 and review-2 already flagged this gap, and it was resolved by changing the rule instead of meeting it.",
+        "fix": "Add `.env.example` with a commented, optional `BASE_URL=` entry, and drop the self-granted exemption from runbook lines 28-29. Alternatively, record the exemption in an ADR or amend CLAUDE.md through the owner."
+      },
+      {
+        "severity": "SHOULD-FIX",
+        "file": "e2e/converter.spec.ts",
+        "line": 1,
+        "category": "diff-size",
+        "summary": "The diff is well over the 400-line limit: about 800 changed lines of code, tests and config, and about 1,924 counting hand-written docs (pnpm-lock.yaml and docs/auto-dev excluded).",
+        "failure": "`git diff --stat` without pnpm-lock.yaml and docs/auto-dev shows 37 files and +1924/-4 lines. The src/, tests/, e2e/ and config files alone are about 800 lines. CLAUDE.md DoD item 3 requires ≤ 400 lines or the `large-pr-approved` label, and I couldn't confirm the label is applied.",
+        "fix": "Apply the `large-pr-approved` label, which suits an integration branch that merges three task PRs. Otherwise, land T-1, T-2 and T-3 as separate PRs."
+      }
+    ]
+  },
+  "securityAuditor": {
+    "verdict": "PASS",
+    "findings": []
+  }
+}

@@ -13,9 +13,10 @@
     "Pure conversion module src/lib/convert.ts: KM_PER_MILE=1.609344, kmToMiles, milesToKm, Zod parseDistance (plain decimal, non-negative, <= 1e15, fixed errors) and en-US no-grouping formatter",
     "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
   ],
-  "reviewRound": 1,
+  "reviewRound": 2,
   "fingerprints": {},
   "passingHistory": [
+    2,
     2,
     2,
     2,
@@ -343,6 +344,36 @@
     {
       "name": "Build",
       "startedAt": "2026-12-13T04:04:56.376Z",
+      "endedAt": "2026-12-13T04:05:42.563Z",
+      "sessionId": "30c3b203-eea7-4adc-beaf-b653a422b576",
+      "verdict": "0 file(s)",
+      "costUsdEstimate": 0.1810564,
+      "numTurns": 9,
+      "artifact": "Converter page at /: client component with linked Kilometres/Miles inputs, source-field errors (aria-invalid/aria-describedby), role=status result; component + e2e/@smoke tests, changelog, learn note"
+    },
+    {
+      "name": "Verify",
+      "startedAt": "2026-12-13T04:05:42.581Z",
+      "endedAt": "2026-12-13T04:05:48.097Z",
+      "sessionId": null,
+      "verdict": "green (2 AC passing)",
+      "costUsdEstimate": null,
+      "numTurns": null,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/verify-6.txt"
+    },
+    {
+      "name": "Review",
+      "startedAt": "2026-12-13T04:05:48.110Z",
+      "endedAt": "2026-12-13T04:06:43.913Z",
+      "sessionId": "3328a0ef-c70f-45e9-a30c-3c62a8c98a4a",
+      "verdict": "CHANGES_REQUESTED+PASS (3 finding(s))",
+      "costUsdEstimate": 0.3167569,
+      "numTurns": 16,
+      "artifact": "docs/auto-dev/ad-20261213-0311-a-one-page-app-that/review-5.json"
+    },
+    {
+      "name": "Build",
+      "startedAt": "2026-12-13T04:06:43.928Z",
       "endedAt": null,
       "sessionId": null,
       "verdict": null,
