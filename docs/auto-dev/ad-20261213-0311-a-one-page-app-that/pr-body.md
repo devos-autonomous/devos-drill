@@ -40,7 +40,7 @@ VERIFY_RESULT: pass tests=pass lint=pass types=pass build=pass e2e=skip
 n/a: e2e=skip, because Chromium cannot be downloaded in the agent environment. AC-10 evidence follows design § "AC-10 evidence": the owner runs it locally and attaches the output or a trace.
 
 ## Size
-3269 changed lines by the `ci / size` formula against `develop` (1855 without the `docs/auto-dev/` run records; src 179, tests 170, e2e 184, the rest planning docs). This is over the 400-line cap. The PRD and design already chose how to handle that: label it `large-pr-approved` rather than split. **Needs the owner to apply `large-pr-approved`; agent stages cannot set labels.** Labels do not re-trigger CI, so re-run `ci / size` afterwards (`gh run rerun <id> --failed`). Breakdown: `docs/tasks/001-km-mi-converter.md` § Size estimate.
+3269 changed lines by the `ci / size` formula against `develop` (1855 without the `docs/auto-dev/` run records; src 179, tests 170, e2e 184, the rest planning docs). This is over the 400-line cap. The PRD and design already chose how to handle that: label it `large-pr-approved` rather than split. **Needs the owner to apply `large-pr-approved`; agent stages cannot set labels.** `ci / size` reads labels from the triggering event payload and a re-run reuses that payload, so `gh run rerun` will not see the label: after labeling, push a commit or close and reopen the PR to emit a fresh `pull_request` event. Breakdown: `docs/tasks/001-km-mi-converter.md` § Size estimate.
 
 ## Risk & rollback
 Low risk: a new static page with no data, auth or env vars. Breakage would show as `/` failing to render or a wrong conversion; the unit, component and e2e tests catch both. To roll back, revert the merge commit on `develop`.

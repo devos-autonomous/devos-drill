@@ -64,8 +64,11 @@ This is over the 400-line cap. The decision on that was already made: PRD
 `large-pr-approved`") and design `docs/design/km-mi-converter.md` (PR split table: "label it
 `large-pr-approved` rather than split"). The run uses the label route because the planning docs
 alone exceed 400 lines and the orchestrator opens one integration PR per run. Only the owner can
-apply the label; agent stages have no GitHub token. Labels do not re-trigger CI, so re-run
-`ci / size` after labeling (`gh run rerun <id> --failed`).
+apply the label; agent stages have no GitHub token. `ci / size` reads labels from the
+triggering event payload (`github.event.pull_request.labels`) and a re-run reuses that payload, so
+`gh run rerun` cannot pick up a label added later. After labeling, produce a fresh `pull_request`
+event: push any commit to the branch (synchronize), or (owner-only workflow edit) add
+`types: [opened, synchronize, reopened, labeled]` to `on.pull_request` in `ci.yml`.
 
 ## Owner actions (agent stages cannot close these)
 Review round 5 raised these. An agent can't close any of them from the build sandbox:
@@ -76,7 +79,7 @@ Review round 5 raised these. An agent can't close any of them from the build san
 2. **`BASE_URL` in `.env.example` (DoD #6).** The harness blocks agent writes to `.env*`, so add
    `# BASE_URL=""` (optional, test-time, used by `playwright.config.ts`) and remove the test-time
    exemption from `docs/runbook.md` "Environment variables".
-3. **Size.** Apply `large-pr-approved` to PR #11 (see "Size estimate"), then re-run `ci / size`.
+3. **Size.** Apply `large-pr-approved` to PR #11 (see "Size estimate"), then trigger a fresh `pull_request` event (push a commit, or close and reopen the PR); a job re-run will not see the label. Alternatives: (b) exempt orchestrator integration PRs' planning/run-record paths from the 400-line count in `ci.yml` and CLAUDE.md DoD 3; (c) split bootstrap into two runs (still > 400 per run unless combined with b). Splitting this branch was evaluated: contract tests (tests/ 170 + e2e/ 184) plus src/ 179 alone exceed 400 and may not be edited.
 
 ## Depends on
 - none
