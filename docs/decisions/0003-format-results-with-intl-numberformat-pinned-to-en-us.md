@@ -37,8 +37,10 @@ must be identical in Vitest/jsdom on Node 22, in Playwright/Chromium and in visi
 Chosen option: "A. `Intl.NumberFormat('en-US')`, decimal style, `useGrouping: false`", because it yields exactly the
 AC strings with no post-processing, rounds `halfExpand` on the double's exact value by specification, drops trailing
 zeros by default and is immune to the runner's locale once the tag is pinned. The formatter is created once at module
-scope and `-0` is normalised to `0` before formatting (ADR 0001's `parseDistance` already does this), so `"-0"` can
-never appear.
+scope. `formatDistance` is the single place that normalises `-0`: it calls `format(value + 0)`, because
+`Intl.NumberFormat.format(-0)` returns `"-0"` and `parseDistance` deliberately does not touch the sign (`-0` is a
+valid non-negative input; only its display matters). `signDisplay: 'negative'` would do the same but is newer
+(ES2023) and less obvious to a reader than `+ 0`.
 
 ### Consequences
 
@@ -53,8 +55,8 @@ never appear.
 
 ### Confirmation
 
-* `tests/lib/convert.test.ts` table: `formatDistance` over the AC inputs and `-0`, plus `100000 → "62137.119"`
-  (no grouping) and `1.609344 km → "1"` (no trailing zeros).
+* `tests/lib/convert.test.ts` table: `formatDistance` over the AC inputs, `formatDistance(-0) → "0"`, plus
+  `100000 → "62137.119"` (no grouping) and `1.609344 km → "1"` (no trailing zeros).
 * Vitest runs under Node 22's full ICU; a divergence between runner and browser would fail the RTL and Playwright
   assertions on `"3.107"`.
 
