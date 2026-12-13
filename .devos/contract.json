@@ -1,0 +1,65 @@
+{
+  "task": "docs/prd/km-mile-converter.md",
+  "tests": [
+    "tests/convert.test.ts",
+    "tests/page.test.tsx",
+    "e2e/smoke.spec.ts"
+  ],
+  "items": [
+    {
+      "id": "AC-1",
+      "test": "tests/page.test.tsx > converter page > AC-1: typing 10 with default km → mi shows 6.2137 mi without submitting",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-2",
+      "test": "tests/page.test.tsx > converter page > AC-2: typing 10 with mi → km selected shows 16.0934 km",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-3",
+      "test": "tests/page.test.tsx > converter page > AC-3: switching direction re-converts the entered value without re-typing",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-4",
+      "test": "tests/convert.test.ts > convert (pure functions) > AC-4: milesToKm uses the exact international mile and round-trips within 1e-12 relative error",
+      "failingOutput": "FAIL  tests/convert.test.ts — Error: Failed to resolve import \"../src/lib/convert\" from \"tests/convert.test.ts\". Does the file exist?"
+    },
+    {
+      "id": "AC-5",
+      "test": "tests/page.test.tsx > converter page > AC-5: clearing or whitespace-only input after editing shows \"Enter a distance\"",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-6",
+      "test": "tests/page.test.tsx > converter page > AC-6: abc, 12px, 1,5 and NaN show \"Enter a number\"",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-7",
+      "test": "tests/page.test.tsx > converter page > AC-7: -5 shows \"Distance cannot be negative\"",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-8",
+      "test": "tests/page.test.tsx > converter page > AC-8: 1e15 is accepted (inclusive bound) and 1e16 is rejected",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-9",
+      "test": "tests/page.test.tsx > converter page > AC-9: 0 and scientific notation 1e3 are valid",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-10",
+      "test": "tests/page.test.tsx > converter page > AC-10: on load the message live region exists empty and the input is a decimal text field, not invalid",
+      "failingOutput": "FAIL  tests/page.test.tsx — Error: Failed to resolve import \"../src/app/page\" from \"tests/page.test.tsx\". Does the file exist?"
+    },
+    {
+      "id": "AC-11",
+      "test": "e2e/smoke.spec.ts > AC-11: converts 5 km to 3.1069 mi on the home page",
+      "failingOutput": "Not runnable yet: no package.json / @playwright/test / playwright.config.ts and no app at / (scaffold is Build scope)"
+    }
+  ]
+}
